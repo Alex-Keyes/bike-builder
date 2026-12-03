@@ -1,0 +1,293 @@
+import React, { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { buildBike3D, type BuiltBike3D } from '../three/buildBike3D';
+import type { BikeConfig } from '../types';
+
+export type CameraViewId = 'angled' | 'side' | 'drive' | 'front' | 'top';
+
+interface BikeStage3DProps {
+  config: BikeConfig;
+  cameraView: CameraViewId;
+  showGrid: boolean;
+  isSpinning: boolean;
+  theme: 'dark' | 'light';
+  canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  onGlbLoaded?: (hasGlb: boolean) => void;
+}
+
+const CAMERA_PRESETS: Record<CameraViewId, { pos: [number, number, number]; target: [number, number, number] }> = {
+  angled: { pos: [1.35, 0.96, 1.85], target: [0.0, 0.5, 0.0] },
+  side: { pos: [0.0, 0.54, 2.38], target: [0.0, 0.52, 0.0] },
+  drive: { pos: [-0.08, 0.36, 1.05], target: [-0.08, 0.34, 0.05] },
+  front: { pos: [2.25, 0.64, 0.16], target: [0.0, 0.52, 0.0] },
+  top: { pos: [0.05, 2.35, 0.18], target: [0.0, 0.45, 0.0] },
+};
+
+export const BikeStage3D: React.FC<BikeStage3DProps> = ({
+  config,
+  cameraView,
+  showGrid,
+  isSpinning,
+  theme,
+  canvasRef,
+  onGlbLoaded,
+}) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const bikeRef = useRef<BuiltBike3D | null>(null);
+  const glbGroupRef = useRef<THREE.Group | null>(null);
+  const manifestRef = useRef<Record<string, { url: string }> | null>(null);
+  const gridRef = useRef<THREE.Group | null>(null);
+  const spinningRef = useRef(isSpinning);
+  const targetCamPos = useRef<THREE.Vector3 | null>(null);
+  const targetLookAt = useRef<THREE.Vector3 | null>(null);
+
+  spinningRef.current = isSpinning;
+
+  // Initialize Three.js scene once
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const scene = new THREE.Scene();
+    sceneRef.current = scene;
+
+    const width = Math.max(1, container.clientWidth);
+    const height = Math.max(1, container.clientHeight);
+
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.05, 25);
+    camera.position.set(...CAMERA_PRESETS.angled.pos);
+    cameraRef.current = camera;
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 0.65;
+    controls.maxDistance = 4.6;
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.target.set(...CAMERA_PRESETS.angled.target);
+    controls.update();
+    controlsRef.current = controls;
+
+    // Cancel camera tween if user grabs orbit manually
+    const onControlStart = () => {
+      targetCamPos.current = null;
+      targetLookAt.current = null;
+    };
+    controls.addEventListener('start', onControlStart);
+
+    // 3-Point Studio Lighting
+    const hemi = new THREE.HemisphereLight('#ffffff', '#3a423e', 0.95);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight('#fff7eb', 2.2);
+    keyLight.position.set(2.4, 3.8, 2.8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 10;
+    keyLight.shadow.camera.left = -1.6;
+    keyLight.shadow.camera.right = 1.6;
+    keyLight.shadow.camera.top = 1.4;
+    keyLight.shadow.camera.bottom = -1.4;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight('#c4dcff', 0.95);
+    fillLight.position.set(-2.5, 1.8, 1.5);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight('#ffbe91', 0.85);
+    rimLight.position.set(-0.6, 2.2, -2.6);
+    scene.add(rimLight);
+
+    // Shadow-receiving studio floor
+    const floorGeom = new THREE.PlaneGeometry(8, 8);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.34 });
+    const floor = new THREE.Mesh(floorGeom, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 0;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // 3D Millimeter Grid Group (100mm major divisions)
+    const gridGroup = new THREE.Group();
+    const floorGrid = new THREE.GridHelper(3.0, 30, 0xff8a4c, 0x55605b);
+    floorGrid.position.y = 0.001;
+    (floorGrid.material as THREE.Material).opacity = 0.35;
+    (floorGrid.material as THREE.Material).transparent = true;
+    gridGroup.add(floorGrid);
+
+    const wallGrid = new THREE.GridHelper(2.4, 24, 0xff8a4c, 0x55605b);
+    wallGrid.rotation.x = Math.PI / 2;
+    wallGrid.position.set(0, 1.2, -0.45);
+    (wallGrid.material as THREE.Material).opacity = 0.22;
+    (wallGrid.material as THREE.Material).transparent = true;
+    gridGroup.add(wallGrid);
+
+    gridGroup.visible = false;
+    scene.add(gridGroup);
+    gridRef.current = gridGroup;
+
+    // Resize Observer
+    const ro = new ResizeObserver(() => {
+      const w = Math.max(1, container.clientWidth);
+      const h = Math.max(1, container.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    });
+    ro.observe(container);
+
+    // Animation loop
+    let rafId = 0;
+    let lastTime = performance.now();
+    const animate = (now: number) => {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Smooth camera preset transition
+      if (targetCamPos.current && targetLookAt.current) {
+        camera.position.lerp(targetCamPos.current, 0.12);
+        controls.target.lerp(targetLookAt.current, 0.12);
+        if (
+          camera.position.distanceTo(targetCamPos.current) < 0.008 &&
+          controls.target.distanceTo(targetLookAt.current) < 0.008
+        ) {
+          camera.position.copy(targetCamPos.current);
+          controls.target.copy(targetLookAt.current);
+          targetCamPos.current = null;
+          targetLookAt.current = null;
+        }
+      }
+
+      // Pedal / spin animation
+      if (spinningRef.current && bikeRef.current) {
+        bikeRef.current.crankGroup.rotation.z -= dt * 3.2;
+        bikeRef.current.rearWheel.rotation.z -= dt * 5.4;
+        bikeRef.current.frontWheel.rotation.z -= dt * 5.4;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      controls.removeEventListener('start', onControlStart);
+      controls.dispose();
+      floorGeom.dispose();
+      floorMat.dispose();
+      renderer.dispose();
+    };
+  }, [canvasRef]);
+
+  // Rebuild 3D bike whenever config changes (and load compiled .glb frame if present in manifest)
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+
+    if (bikeRef.current) {
+      scene.remove(bikeRef.current.root);
+      bikeRef.current.dispose();
+    }
+    if (glbGroupRef.current) {
+      scene.remove(glbGroupRef.current);
+      glbGroupRef.current = null;
+    }
+
+    const built = buildBike3D(config);
+    scene.add(built.root);
+    bikeRef.current = built;
+
+    let cancelled = false;
+    const loadGlbIfAvailable = async () => {
+      try {
+        if (!manifestRef.current) {
+          const res = await fetch('/models/manifest.json');
+          manifestRef.current = res.ok ? ((await res.json()) as Record<string, { url: string }>) : {};
+        }
+        const entry = manifestRef.current?.[config.frameModelId];
+        if (!entry || cancelled) {
+          onGlbLoaded?.(false);
+          return;
+        }
+        const loader = new GLTFLoader();
+        const gltf = await loader.loadAsync(entry.url);
+        if (cancelled) return;
+
+        // Apply live paint color/finish to the GLB frame materials
+        gltf.scene.traverse((obj) => {
+          if (obj instanceof THREE.Mesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            const mat = obj.material as THREE.MeshStandardMaterial;
+            if (mat && mat.name === 'FramePaintPrimary') {
+              mat.color.set(config.paintFinish === 'raw' ? '#858d94' : config.frameColor);
+            } else if (mat && mat.name === 'FramePaintSecondary') {
+              mat.color.set(
+                config.paintFinish === 'fade'
+                  ? config.secondaryColor
+                  : config.paintFinish === 'raw'
+                    ? '#858d94'
+                    : config.frameColor,
+              );
+            }
+          }
+        });
+        scene.add(gltf.scene);
+        glbGroupRef.current = gltf.scene;
+        onGlbLoaded?.(true);
+      } catch {
+        onGlbLoaded?.(false);
+      }
+    };
+    loadGlbIfAvailable();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [config, onGlbLoaded]);
+
+  // Camera view preset changes
+  useEffect(() => {
+    const preset = CAMERA_PRESETS[cameraView];
+    if (!preset) return;
+    targetCamPos.current = new THREE.Vector3(...preset.pos);
+    targetLookAt.current = new THREE.Vector3(...preset.target);
+  }, [cameraView]);
+
+  // Toggle 3D grid visibility
+  useEffect(() => {
+    if (gridRef.current) {
+      gridRef.current.visible = showGrid;
+    }
+  }, [showGrid, theme]);
+
+  return (
+    <div ref={containerRef} className="stage-3d-wrap">
+      <canvas ref={canvasRef} className="stage-3d-canvas" />
+    </div>
+  );
+};

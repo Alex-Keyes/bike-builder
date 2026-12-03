@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/types.ts","./src/components/BikeStage.tsx","./src/components/BikeStage3D.tsx","./src/components/BudgetPanel.tsx","./src/components/BuilderPanel.tsx","./src/data/catalog.ts","./src/data/frames.ts","./src/geometry/bikeGeometry.ts","./src/three/buildBike3D.ts","./src/utils/pricing.ts"],"version":"5.9.3"}

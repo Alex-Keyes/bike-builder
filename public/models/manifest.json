@@ -1,0 +1,26 @@
+{
+  "specialized-rockhopper-93": {
+    "url": "/models/specialized-rockhopper-93.glb",
+    "brand": "Specialized",
+    "model": "Rockhopper Comp (1993)",
+    "sizeKb": 45
+  },
+  "specialized-tarmac-sl8": {
+    "url": "/models/specialized-tarmac-sl8.glb",
+    "brand": "Specialized",
+    "model": "S-Works Tarmac SL8",
+    "sizeKb": 45
+  },
+  "gt-karakoram-94": {
+    "url": "/models/gt-karakoram-94.glb",
+    "brand": "GT",
+    "model": "Karakoram Triple Triangle (1994)",
+    "sizeKb": 45
+  },
+  "bianchi-super-pista": {
+    "url": "/models/bianchi-super-pista.glb",
+    "brand": "Bianchi",
+    "model": "Super Pista",
+    "sizeKb": 45
+  }
+}

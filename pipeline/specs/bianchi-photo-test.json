@@ -1,0 +1,32 @@
+{
+  "id": "bianchi-photo-test",
+  "brand": "Bianchi",
+  "model": "Super Pista Photo Test",
+  "sourceImage": "/tmp/test-bianchi-side.png",
+  "geometry": {
+    "wheelIsoMm": 622,
+    "defaultTireMm": 32,
+    "bbDropMm": 70,
+    "chainstayMm": 420,
+    "seatTubeLengthMm": 520,
+    "seatTubeAngleDeg": 73.5,
+    "topTubeLengthMm": 555,
+    "topTubeSlopeMm": 45,
+    "headTubeAngleDeg": 72.5,
+    "headTubeLengthMm": 140,
+    "forkRakeMm": 45,
+    "wheelbaseMm": 986,
+    "aeroProfile": true,
+    "stepThrough": false,
+    "downTubeDiameterMm": 56
+  },
+  "appearance": {
+    "material": "carbon",
+    "primaryColor": "#282828",
+    "secondaryColor": "#68c8b8",
+    "finish": "fade",
+    "downTubeText": "BIANCHI",
+    "decalColor": "#f4f6f4"
+  },
+  "silhouetteDebug": "/home/alex/Projects/bike-builder/pipeline/specs/bianchi-photo-test-silhouette.png"
+}
