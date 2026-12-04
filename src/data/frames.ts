@@ -1,6 +1,7 @@
 import type { BikeArchetypeId, BrandedFrameSpec } from '../types';
+import cannondaleCatalog from './cannondaleCatalog.json';
 
-export const BRANDED_FRAMES: BrandedFrameSpec[] = [
+const BASE_BRANDED_FRAMES: BrandedFrameSpec[] = [
   // 90s MTB / X-Bike
   {
     id: 'specialized-rockhopper-93',
@@ -908,6 +909,13 @@ export const BRANDED_FRAMES: BrandedFrameSpec[] = [
     recommendedSidewall: 'tanwall',
     recommendedSaddle: 'comfort',
   },
+];
+
+export const BRANDED_FRAMES: BrandedFrameSpec[] = [
+  ...BASE_BRANDED_FRAMES,
+  ...(cannondaleCatalog as BrandedFrameSpec[]).filter(
+    (c) => !BASE_BRANDED_FRAMES.some((b) => b.id === c.id),
+  ),
 ];
 
 export const BRANDED_FRAMES_BY_ID: Record<string, BrandedFrameSpec> = Object.fromEntries(

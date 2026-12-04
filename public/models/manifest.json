@@ -70,5 +70,173 @@
     "brand": "Cannondale",
     "model": "Treadwell",
     "sizeKb": 50.1
+  },
+  "cannondale-adventure": {
+    "url": "/models/cannondale-adventure.glb",
+    "brand": "Cannondale",
+    "model": "Adventure",
+    "sizeKb": 50.1
+  },
+  "cannondale-quick": {
+    "url": "/models/cannondale-quick.glb",
+    "brand": "Cannondale",
+    "model": "Quick",
+    "sizeKb": 45
+  },
+  "cannondale-quick-cx": {
+    "url": "/models/cannondale-quick-cx.glb",
+    "brand": "Cannondale",
+    "model": "Quick CX",
+    "sizeKb": 45
+  },
+  "cannondale-cargowagen-neo": {
+    "url": "/models/cannondale-cargowagen-neo.glb",
+    "brand": "Cannondale",
+    "model": "Cargowagen Neo",
+    "sizeKb": 50.1
+  },
+  "cannondale-treadwell-neo": {
+    "url": "/models/cannondale-treadwell-neo.glb",
+    "brand": "Cannondale",
+    "model": "Treadwell Neo",
+    "sizeKb": 50.1
+  },
+  "cannondale-habit-neo": {
+    "url": "/models/cannondale-habit-neo.glb",
+    "brand": "Cannondale",
+    "model": "Habit Neo",
+    "sizeKb": 45
+  },
+  "cannondale-moterra-neo": {
+    "url": "/models/cannondale-moterra-neo.glb",
+    "brand": "Cannondale",
+    "model": "Moterra Neo",
+    "sizeKb": 45
+  },
+  "cannondale-moterra-neo-lt": {
+    "url": "/models/cannondale-moterra-neo-lt.glb",
+    "brand": "Cannondale",
+    "model": "Moterra Neo LT",
+    "sizeKb": 45
+  },
+  "cannondale-moterra-sl": {
+    "url": "/models/cannondale-moterra-sl.glb",
+    "brand": "Cannondale",
+    "model": "Moterra SL",
+    "sizeKb": 45
+  },
+  "cannondale-synapse-neo": {
+    "url": "/models/cannondale-synapse-neo.glb",
+    "brand": "Cannondale",
+    "model": "Synapse Neo",
+    "sizeKb": 45
+  },
+  "cannondale-synapse-neo-allroad": {
+    "url": "/models/cannondale-synapse-neo-allroad.glb",
+    "brand": "Cannondale",
+    "model": "Synapse Neo Allroad",
+    "sizeKb": 45
+  },
+  "cannondale-tesoro": {
+    "url": "/models/cannondale-tesoro.glb",
+    "brand": "Cannondale",
+    "model": "Tesoro",
+    "sizeKb": 45
+  },
+  "cannondale-adventure-neo-allroad": {
+    "url": "/models/cannondale-adventure-neo-allroad.glb",
+    "brand": "Cannondale",
+    "model": "Adventure Neo Allroad",
+    "sizeKb": 45
+  },
+  "cannondale-flyingv": {
+    "url": "/models/cannondale-flyingv.glb",
+    "brand": "Cannondale",
+    "model": "FlyingV",
+    "sizeKb": 45
+  },
+  "cannondale-mavaro": {
+    "url": "/models/cannondale-mavaro.glb",
+    "brand": "Cannondale",
+    "model": "Mavaro",
+    "sizeKb": 50.1
+  },
+  "cannondale-tesoro-neo-carbon": {
+    "url": "/models/cannondale-tesoro-neo-carbon.glb",
+    "brand": "Cannondale",
+    "model": "Tesoro Neo Carbon",
+    "sizeKb": 45
+  },
+  "cannondale-scalpel": {
+    "url": "/models/cannondale-scalpel.glb",
+    "brand": "Cannondale",
+    "model": "Scalpel",
+    "sizeKb": 45
+  },
+  "cannondale-bad-habit": {
+    "url": "/models/cannondale-bad-habit.glb",
+    "brand": "Cannondale",
+    "model": "Bad Habit",
+    "sizeKb": 45
+  },
+  "cannondale-habit": {
+    "url": "/models/cannondale-habit.glb",
+    "brand": "Cannondale",
+    "model": "Habit",
+    "sizeKb": 45
+  },
+  "cannondale-habit-ht": {
+    "url": "/models/cannondale-habit-ht.glb",
+    "brand": "Cannondale",
+    "model": "Habit HT",
+    "sizeKb": 45
+  },
+  "cannondale-jekyll": {
+    "url": "/models/cannondale-jekyll.glb",
+    "brand": "Cannondale",
+    "model": "Jekyll",
+    "sizeKb": 45
+  },
+  "cannondale-trail": {
+    "url": "/models/cannondale-trail.glb",
+    "brand": "Cannondale",
+    "model": "Trail",
+    "sizeKb": 45
+  },
+  "cannondale-supersix-evo-cx": {
+    "url": "/models/cannondale-supersix-evo-cx.glb",
+    "brand": "Cannondale",
+    "model": "SuperSix EVO CX",
+    "sizeKb": 45
+  },
+  "cannondale-synapse": {
+    "url": "/models/cannondale-synapse.glb",
+    "brand": "Cannondale",
+    "model": "Synapse",
+    "sizeKb": 45
+  },
+  "cannondale-supersix-evo-se": {
+    "url": "/models/cannondale-supersix-evo-se.glb",
+    "brand": "Cannondale",
+    "model": "SuperSix EVO SE",
+    "sizeKb": 45
+  },
+  "cannondale-superx": {
+    "url": "/models/cannondale-superx.glb",
+    "brand": "Cannondale",
+    "model": "SuperX",
+    "sizeKb": 45
+  },
+  "cannondale-caad14": {
+    "url": "/models/cannondale-caad14.glb",
+    "brand": "Cannondale",
+    "model": "CAAD14",
+    "sizeKb": 45
+  },
+  "cannondale-superslice": {
+    "url": "/models/cannondale-superslice.glb",
+    "brand": "Cannondale",
+    "model": "SuperSlice",
+    "sizeKb": 45
   }
 }
