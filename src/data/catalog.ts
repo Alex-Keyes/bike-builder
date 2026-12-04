@@ -247,10 +247,13 @@ export const PAINT_FINISHES: { id: PaintFinishId; name: string }[] = [
   { id: 'matte', name: 'Matte' },
   { id: 'metallic', name: 'Metallic' },
   { id: 'fade', name: '2-Tone Fade' },
+  { id: 'marble', name: 'Factory Marble' },
+  { id: 'splatter', name: '90s Splatter' },
   { id: 'raw', name: 'Raw Metal' },
 ];
 
 export const FRAME_SWATCHES: { name: string; hex: string; secondary: string }[] = [
+  { name: 'S-Works Marble Ice / Blaze', hex: '#dcdaf2', secondary: '#ff5c1a' },
   { name: 'Bianchi Celeste', hex: '#76d1be', secondary: '#192221' },
   { name: 'British Racing Green', hex: '#1d4d3a', secondary: '#c89b3c' },
   { name: 'Terracotta Copper', hex: '#c85328', secondary: '#2d3735' },
@@ -537,9 +540,9 @@ export const BUILD_PRESETS: BuildPreset[] = [
       archetype: 'road',
       frameModelId: 'specialized-tarmac-sl8',
       frameMaterial: 'carbon',
-      frameColor: '#2b3033',
-      secondaryColor: '#ff8a4c',
-      paintFinish: 'metallic',
+      frameColor: '#dcdaf2',
+      secondaryColor: '#ff5c1a',
+      paintFinish: 'marble',
       forkStyle: 'carbon-blade',
       rimProfile: 'deep-carbon',
       rimFinish: 'black',

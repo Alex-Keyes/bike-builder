@@ -229,7 +229,12 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
           manifestRef.current = res.ok ? ((await res.json()) as Record<string, { url: string }>) : {};
         }
         const entry = manifestRef.current?.[config.frameModelId];
-        if (!entry || cancelled) {
+        if (
+          !entry ||
+          cancelled ||
+          config.paintFinish === 'marble' ||
+          config.paintFinish === 'splatter'
+        ) {
           onGlbLoaded?.(false);
           return;
         }
@@ -270,12 +275,20 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
     };
   }, [config, onGlbLoaded]);
 
-  // Camera view preset changes
+  // Camera view preset changes (auto-pulls back slightly on narrow mobile portrait screens)
   useEffect(() => {
     const preset = CAMERA_PRESETS[cameraView];
     if (!preset) return;
-    targetCamPos.current = new THREE.Vector3(...preset.pos);
-    targetLookAt.current = new THREE.Vector3(...preset.target);
+    const container = containerRef.current;
+    const aspect = container ? container.clientWidth / Math.max(1, container.clientHeight) : 1.5;
+    const mobileScale = aspect < 1.1 ? 1.26 : 1.0;
+    const tgt = new THREE.Vector3(...preset.target);
+    const pos = new THREE.Vector3(...preset.pos)
+      .sub(tgt)
+      .multiplyScalar(mobileScale)
+      .add(tgt);
+    targetCamPos.current = pos;
+    targetLookAt.current = tgt;
   }, [cameraView]);
 
   // Toggle 3D grid visibility

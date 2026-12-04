@@ -1,6 +1,6 @@
 export type BikeArchetypeId = 'xbike' | 'gravel' | 'road' | 'track' | 'city' | 'touring';
 export type FrameMaterialId = 'steel' | 'aluminum' | 'carbon' | 'titanium';
-export type PaintFinishId = 'gloss' | 'matte' | 'metallic' | 'raw' | 'fade';
+export type PaintFinishId = 'gloss' | 'matte' | 'metallic' | 'raw' | 'fade' | 'marble' | 'splatter';
 export type ForkStyleId = 'rigid-steel' | 'carbon-blade' | 'lugged' | 'suspension' | 'cargo-fork';
 export type RimProfileId = 'box-vintage' | 'mid-alloy' | 'deep-carbon' | 'touring-hd' | 'track-deep';
 export type MetalFinishId = 'silver' | 'black' | 'bronze';

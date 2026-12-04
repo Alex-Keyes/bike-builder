@@ -54,6 +54,84 @@ function addCurveTube(
   return mesh;
 }
 
+function createPaintPatternTexture(
+  primaryHex: string,
+  secondaryHex: string,
+  mode: 'marble' | 'splatter',
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = primaryHex;
+    ctx.fillRect(0, 0, 512, 512);
+
+    if (mode === 'marble') {
+      // Organic S-Works Tarmac SL8 marble / blaze swirl
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < 65; i++) {
+        ctx.beginPath();
+        let x = rand() * 512;
+        let y = rand() * 512;
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 5; s++) {
+          x += (rand() - 0.5) * 140;
+          y += (rand() - 0.5) * 140;
+          ctx.quadraticCurveTo(x + (rand() - 0.5) * 60, y + (rand() - 0.5) * 60, x, y);
+        }
+        ctx.strokeStyle = secondaryHex;
+        ctx.globalAlpha = 0.28 + rand() * 0.55;
+        ctx.lineWidth = 4 + rand() * 14;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    } else {
+      // 90s MTB splatter paint
+      let seed = 1337;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < 180; i++) {
+        ctx.fillStyle = i % 5 === 0 ? '#ffffff' : secondaryHex;
+        ctx.globalAlpha = 0.65 + rand() * 0.35;
+        ctx.beginPath();
+        ctx.ellipse(
+          rand() * 512,
+          rand() * 512,
+          2 + rand() * 11,
+          2 + rand() * 6,
+          rand() * Math.PI,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function getContrastDecalColor(hex: string, fallback: string): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return fallback;
+  const n = parseInt(clean, 16);
+  const lum = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  return lum > 155 ? '#16181b' : '#f4f6f4';
+}
+
 function createBrandDecalTexture(text: string, color: string): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -64,10 +142,10 @@ function createBrandDecalTexture(text: string, color: string): THREE.CanvasTextu
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const fontSize = text.length <= 4 ? 74 : text.length <= 7 ? 56 : 44;
-    ctx.font = `700 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    const fontSize = text.length <= 4 ? 92 : text.length <= 7 ? 74 : 58;
+    ctx.font = `italic 800 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 
-    // Paint on both sides of the cylinder wrap (around u=0.25 and u=0.75)
+    // Paint boldly on both sides of the down tube (u=0.25 and u=0.75)
     for (const cx of [128, 384]) {
       ctx.save();
       ctx.translate(cx, 256);
@@ -123,21 +201,28 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
       : '#858d94'
     : config.frameColor;
 
+  const patternTex =
+    config.paintFinish === 'marble' || config.paintFinish === 'splatter'
+      ? track(createPaintPatternTexture(primaryHex, config.secondaryColor, config.paintFinish))
+      : null;
+
   const frameMat = track(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(primaryHex),
-      metalness: isRaw ? 0.85 : isMetallic ? 0.62 : 0.18,
-      roughness: isRaw ? 0.34 : isMatte ? 0.68 : isMetallic ? 0.24 : 0.28,
-      clearcoat: isMatte || isRaw ? 0 : 0.78,
+      color: patternTex ? new THREE.Color('#ffffff') : new THREE.Color(primaryHex),
+      map: patternTex ?? undefined,
+      metalness: isRaw ? 0.85 : isMetallic ? 0.62 : 0.16,
+      roughness: isRaw ? 0.34 : isMatte ? 0.68 : isMetallic ? 0.24 : 0.26,
+      clearcoat: isMatte || isRaw ? 0 : 0.82,
       clearcoatRoughness: 0.14,
     }),
   );
 
   const secondaryMat = track(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(
-        config.paintFinish === 'fade' ? config.secondaryColor : primaryHex,
-      ),
+      color: patternTex
+        ? new THREE.Color('#ffffff')
+        : new THREE.Color(config.paintFinish === 'fade' ? config.secondaryColor : primaryHex),
+      map: patternTex ?? undefined,
       metalness: frameMat.metalness,
       roughness: frameMat.roughness,
       clearcoat: frameMat.clearcoat,
@@ -204,19 +289,20 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   addTube(root, headTop, headBottom, dtR * 1.08, dtR * 1.12, frameMat);
 
   // Brand decal sleeve wrapped around down tube!
-  const decalTex = track(createBrandDecalTexture(spec.downTubeText, spec.decalColor));
+  const decalColor = getContrastDecalColor(primaryHex, spec.decalColor);
+  const decalTex = track(createBrandDecalTexture(spec.downTubeText, decalColor));
   const decalMat = track(
     new THREE.MeshBasicMaterial({
       map: decalTex,
       transparent: true,
       depthWrite: false,
       polygonOffset: true,
-      polygonOffsetFactor: -1,
+      polygonOffsetFactor: -2,
     }),
   );
   const dtDir = new THREE.Vector3().subVectors(headBottom, bb);
   const decalSleeve = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(dtR * 1.05, dtR * 1.08, dtDir.length() * 0.62, 24, 1, true)),
+    track(new THREE.CylinderGeometry(dtR * 1.12, dtR * 1.15, dtDir.length() * 0.72, 24, 1, true)),
     decalMat,
   );
   decalSleeve.position.copy(dtMesh.position);
@@ -277,7 +363,8 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
 
   // --- 2. FORK (Dual Left & Right Blades to 100mm Front Hub) ---
   const frontHalfW = 0.05;
-  const forkMat = config.forkStyle === 'carbon-blade' ? carbonMat : frameMat;
+  const forkMat =
+    config.forkStyle === 'carbon-blade' && !patternTex ? carbonMat : frameMat;
   const forkR = (geo.tubeThickness.fork / 2) / 1000;
 
   // Fork crown bridge
