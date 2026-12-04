@@ -1,0 +1,34 @@
+{
+  "id": "cannondale-supersix-evo",
+  "brand": "Cannondale",
+  "model": "SuperSix EVO",
+  "year": "2025",
+  "archetype": "road",
+  "sourceUrl": "https://www.cannondale.com/en-us/bikes/road/race/supersix-evo",
+  "tagline": "SystemBar aero carbon WorldTour racer with truncated airfoil tubes & dropped stays.",
+  "era": "2025 · Aero Carbon",
+  "geometry": {
+    "wheelIsoMm": 622,
+    "defaultTireMm": 28,
+    "bbDropMm": 74,
+    "chainstayMm": 410,
+    "seatTubeLengthMm": 510,
+    "seatTubeAngleDeg": 73.3,
+    "topTubeLengthMm": 546,
+    "topTubeSlopeMm": 48,
+    "headTubeAngleDeg": 73.1,
+    "headTubeLengthMm": 141,
+    "forkRakeMm": 45,
+    "droppedSeatstays": true,
+    "aeroProfile": true
+  },
+  "appearance": {
+    "material": "carbon",
+    "primaryColor": "#1f2326",
+    "secondaryColor": "#d9ff3b",
+    "finish": "metallic",
+    "downTubeText": "CANNONDALE",
+    "topTubeText": "SUPERSIX EVO",
+    "decalColor": "#e9ecef"
+  }
+}

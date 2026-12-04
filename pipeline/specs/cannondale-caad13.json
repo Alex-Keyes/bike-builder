@@ -1,0 +1,33 @@
+{
+  "id": "cannondale-caad13",
+  "brand": "Cannondale",
+  "model": "CAAD13",
+  "year": "2024",
+  "archetype": "road",
+  "sourceUrl": "https://www.cannondale.com/en-us/bikes/road/race/caad13",
+  "tagline": "SmartForm C1 alloy crit-racer with truncated aero tubing and razor-sharp cornering.",
+  "era": "Modern · SmartForm Alloy",
+  "geometry": {
+    "wheelIsoMm": 622,
+    "defaultTireMm": 28,
+    "bbDropMm": 71,
+    "chainstayMm": 410,
+    "seatTubeLengthMm": 525,
+    "seatTubeAngleDeg": 73.5,
+    "topTubeLengthMm": 552,
+    "topTubeSlopeMm": 42,
+    "headTubeAngleDeg": 73,
+    "headTubeLengthMm": 140,
+    "forkRakeMm": 45,
+    "droppedSeatstays": true
+  },
+  "appearance": {
+    "material": "aluminum",
+    "primaryColor": "#1e42b8",
+    "secondaryColor": "#e9ecef",
+    "finish": "gloss",
+    "downTubeText": "CANNONDALE",
+    "topTubeText": "CAAD13",
+    "decalColor": "#e9ecef"
+  }
+}

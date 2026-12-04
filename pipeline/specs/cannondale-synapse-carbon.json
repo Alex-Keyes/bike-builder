@@ -1,0 +1,33 @@
+{
+  "id": "cannondale-synapse-carbon",
+  "brand": "Cannondale",
+  "model": "Synapse Carbon",
+  "year": "2025",
+  "archetype": "road",
+  "sourceUrl": "https://www.cannondale.com/en-us/bikes/road/endurance/synapse",
+  "tagline": "All-day endurance carbon road bike with tall comfort stack & 35mm tire clearance.",
+  "era": "2025 · Endurance Carbon",
+  "geometry": {
+    "wheelIsoMm": 622,
+    "defaultTireMm": 32,
+    "bbDropMm": 75,
+    "chainstayMm": 415,
+    "seatTubeLengthMm": 505,
+    "seatTubeAngleDeg": 73.4,
+    "topTubeLengthMm": 548,
+    "topTubeSlopeMm": 64,
+    "headTubeAngleDeg": 72.2,
+    "headTubeLengthMm": 162,
+    "forkRakeMm": 48,
+    "droppedSeatstays": true
+  },
+  "appearance": {
+    "material": "carbon",
+    "primaryColor": "#28558c",
+    "secondaryColor": "#d8b679",
+    "finish": "gloss",
+    "downTubeText": "CANNONDALE",
+    "topTubeText": "SYNAPSE",
+    "decalColor": "#f4f6f4"
+  }
+}

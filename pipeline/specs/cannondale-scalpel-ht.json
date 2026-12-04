@@ -1,0 +1,33 @@
+{
+  "id": "cannondale-scalpel-ht",
+  "brand": "Cannondale",
+  "model": "Scalpel HT",
+  "year": "2025",
+  "archetype": "xbike",
+  "sourceUrl": "https://www.cannondale.com/en-us/bikes/mountain/cross-country/scalpel-ht",
+  "tagline": "Progressive 66.5° slack carbon XC hardtail built for fast singletrack & climbs.",
+  "era": "2025 · 29\" XC Hardtail",
+  "geometry": {
+    "wheelIsoMm": 622,
+    "defaultTireMm": 56,
+    "bbDropMm": 60,
+    "chainstayMm": 435,
+    "seatTubeLengthMm": 440,
+    "seatTubeAngleDeg": 74.5,
+    "topTubeLengthMm": 602,
+    "topTubeSlopeMm": 105,
+    "headTubeAngleDeg": 67.5,
+    "headTubeLengthMm": 108,
+    "forkRakeMm": 44,
+    "droppedSeatstays": true
+  },
+  "appearance": {
+    "material": "carbon",
+    "primaryColor": "#1d4d3a",
+    "secondaryColor": "#e4b34b",
+    "finish": "gloss",
+    "downTubeText": "CANNONDALE",
+    "topTubeText": "SCALPEL HT",
+    "decalColor": "#f4f6f4"
+  }
+}

@@ -22,5 +22,53 @@
     "brand": "Bianchi",
     "model": "Super Pista",
     "sizeKb": 45
+  },
+  "cannondale-supersix-evo": {
+    "url": "/models/cannondale-supersix-evo.glb",
+    "brand": "Cannondale",
+    "model": "SuperSix EVO",
+    "sizeKb": 45
+  },
+  "cannondale-caad13": {
+    "url": "/models/cannondale-caad13.glb",
+    "brand": "Cannondale",
+    "model": "CAAD13",
+    "sizeKb": 45
+  },
+  "cannondale-synapse-carbon": {
+    "url": "/models/cannondale-synapse-carbon.glb",
+    "brand": "Cannondale",
+    "model": "Synapse Carbon",
+    "sizeKb": 45
+  },
+  "cannondale-topstone-carbon": {
+    "url": "/models/cannondale-topstone-carbon.glb",
+    "brand": "Cannondale",
+    "model": "Topstone Carbon",
+    "sizeKb": 45
+  },
+  "cannondale-topstone-alloy": {
+    "url": "/models/cannondale-topstone-alloy.glb",
+    "brand": "Cannondale",
+    "model": "Topstone Alloy",
+    "sizeKb": 45
+  },
+  "cannondale-scalpel-ht": {
+    "url": "/models/cannondale-scalpel-ht.glb",
+    "brand": "Cannondale",
+    "model": "Scalpel HT",
+    "sizeKb": 45
+  },
+  "cannondale-bad-boy": {
+    "url": "/models/cannondale-bad-boy.glb",
+    "brand": "Cannondale",
+    "model": "Bad Boy",
+    "sizeKb": 45
+  },
+  "cannondale-treadwell": {
+    "url": "/models/cannondale-treadwell.glb",
+    "brand": "Cannondale",
+    "model": "Treadwell",
+    "sizeKb": 50.1
   }
 }

@@ -1,0 +1,33 @@
+{
+  "id": "cannondale-treadwell",
+  "brand": "Cannondale",
+  "model": "Treadwell",
+  "year": "2025",
+  "archetype": "city",
+  "sourceUrl": "https://www.cannondale.com/en-us/bikes/active/fitness/treadwell",
+  "tagline": "Playful low-step urban cruiser with BMX-inspired upright bar & plush 650b×47c tires.",
+  "era": "2025 · City Cruiser",
+  "geometry": {
+    "wheelIsoMm": 584,
+    "defaultTireMm": 47,
+    "bbDropMm": 65,
+    "chainstayMm": 448,
+    "seatTubeLengthMm": 480,
+    "seatTubeAngleDeg": 72,
+    "topTubeLengthMm": 572,
+    "topTubeSlopeMm": 148,
+    "headTubeAngleDeg": 70.5,
+    "headTubeLengthMm": 172,
+    "forkRakeMm": 48,
+    "stepThrough": true
+  },
+  "appearance": {
+    "material": "aluminum",
+    "primaryColor": "#e6dec8",
+    "secondaryColor": "#c85328",
+    "finish": "gloss",
+    "downTubeText": "CANNONDALE",
+    "topTubeText": "TREADWELL",
+    "decalColor": "#192221"
+  }
+}

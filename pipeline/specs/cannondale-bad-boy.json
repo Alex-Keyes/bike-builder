@@ -1,0 +1,32 @@
+{
+  "id": "cannondale-bad-boy",
+  "brand": "Cannondale",
+  "model": "Bad Boy",
+  "year": "2025",
+  "archetype": "city",
+  "sourceUrl": "https://www.cannondale.com/en-us/bikes/active/urban/bad-boy",
+  "tagline": "Stealth matte-black urban commuter with aggressive flat-bar geometry & 650b tires.",
+  "era": "2025 · Stealth Urban",
+  "geometry": {
+    "wheelIsoMm": 584,
+    "defaultTireMm": 40,
+    "bbDropMm": 62,
+    "chainstayMm": 438,
+    "seatTubeLengthMm": 485,
+    "seatTubeAngleDeg": 73,
+    "topTubeLengthMm": 575,
+    "topTubeSlopeMm": 78,
+    "headTubeAngleDeg": 71,
+    "headTubeLengthMm": 148,
+    "forkRakeMm": 45
+  },
+  "appearance": {
+    "material": "aluminum",
+    "primaryColor": "#1e2124",
+    "secondaryColor": "#3a4046",
+    "finish": "matte",
+    "downTubeText": "CANNONDALE",
+    "topTubeText": "BAD BOY",
+    "decalColor": "#97a39d"
+  }
+}

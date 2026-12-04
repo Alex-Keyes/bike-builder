@@ -1,0 +1,33 @@
+{
+  "id": "cannondale-topstone-alloy",
+  "brand": "Cannondale",
+  "model": "Topstone Alloy",
+  "year": "2025",
+  "archetype": "gravel",
+  "sourceUrl": "https://www.cannondale.com/en-us/bikes/road/gravel/topstone-alloy",
+  "tagline": "Versatile SmartForm C2 alloy gravel rig with rack/fender mounts & carbon fork.",
+  "era": "2025 · Alloy Gravel",
+  "geometry": {
+    "wheelIsoMm": 622,
+    "defaultTireMm": 42,
+    "bbDropMm": 75,
+    "chainstayMm": 430,
+    "seatTubeLengthMm": 510,
+    "seatTubeAngleDeg": 73.1,
+    "topTubeLengthMm": 566,
+    "topTubeSlopeMm": 62,
+    "headTubeAngleDeg": 71.2,
+    "headTubeLengthMm": 152,
+    "forkRakeMm": 55,
+    "droppedSeatstays": true
+  },
+  "appearance": {
+    "material": "aluminum",
+    "primaryColor": "#c85328",
+    "secondaryColor": "#2d3735",
+    "finish": "gloss",
+    "downTubeText": "CANNONDALE",
+    "topTubeText": "TOPSTONE ALLOY",
+    "decalColor": "#f4f6f4"
+  }
+}

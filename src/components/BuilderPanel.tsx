@@ -59,12 +59,14 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
   onSelectFrameModel,
   onApplyPreset,
 }) => {
-  const [categoryFilter, setCategoryFilter] = useState<'all' | BikeArchetypeId>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'cannondale' | BikeArchetypeId>('all');
   const arch = getFrameSpec(config.frameModelId, config.archetype);
   const filteredFrames =
     categoryFilter === 'all'
       ? BRANDED_FRAMES
-      : BRANDED_FRAMES.filter((f) => f.archetype === categoryFilter);
+      : categoryFilter === 'cannondale'
+        ? BRANDED_FRAMES.filter((f) => f.brand.toLowerCase() === 'cannondale')
+        : BRANDED_FRAMES.filter((f) => f.archetype === categoryFilter);
   const est = computeBuildEstimate(config);
   const delta = config.budgetTarget - est.totalCost;
   const budgetStatus = delta < 0 ? 'over' : est.totalCost / Math.max(1, config.budgetTarget) >= 0.88 ? 'warn' : 'ok';
@@ -154,6 +156,14 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
                   onClick={() => setCategoryFilter('all')}
                 >
                   All
+                </button>
+                <button
+                  type="button"
+                  className="preset-chip"
+                  aria-pressed={categoryFilter === 'cannondale'}
+                  onClick={() => setCategoryFilter('cannondale')}
+                >
+                  Cannondale
                 </button>
                 {ARCHETYPE_LIST.map((cat) => (
                   <button

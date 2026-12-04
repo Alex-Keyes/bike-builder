@@ -1,0 +1,33 @@
+{
+  "id": "cannondale-topstone-carbon",
+  "brand": "Cannondale",
+  "model": "Topstone Carbon",
+  "year": "2025",
+  "archetype": "gravel",
+  "sourceUrl": "https://www.cannondale.com/en-us/bikes/road/gravel/topstone-carbon",
+  "tagline": "Kingpin rear-suspension carbon gravel machine with OutFront 55mm rake stability.",
+  "era": "2025 · Kingpin Gravel",
+  "geometry": {
+    "wheelIsoMm": 622,
+    "defaultTireMm": 45,
+    "bbDropMm": 75,
+    "chainstayMm": 420,
+    "seatTubeLengthMm": 500,
+    "seatTubeAngleDeg": 73.1,
+    "topTubeLengthMm": 562,
+    "topTubeSlopeMm": 68,
+    "headTubeAngleDeg": 71.2,
+    "headTubeLengthMm": 148,
+    "forkRakeMm": 55,
+    "droppedSeatstays": true
+  },
+  "appearance": {
+    "material": "carbon",
+    "primaryColor": "#5f7a61",
+    "secondaryColor": "#d6c29f",
+    "finish": "matte",
+    "downTubeText": "CANNONDALE",
+    "topTubeText": "TOPSTONE CARBON",
+    "decalColor": "#f4f6f4"
+  }
+}
