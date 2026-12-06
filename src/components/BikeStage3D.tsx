@@ -239,20 +239,27 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
         const gltf = await loader.loadAsync(entry.url);
         if (cancelled) return;
 
-        // Auto-fit & center AI-generated TRELLIS GLB to our 3D bike's wheelbase & height
+        // Auto-fit & align AI-generated TRELLIS GLB to the exact bounding box of our procedural frame+fork
+        const refBox = new THREE.Box3().setFromObject(built.frameGroup);
+        const refSize = new THREE.Vector3();
+        const refCenter = new THREE.Vector3();
+        refBox.getSize(refSize);
+        refBox.getCenter(refCenter);
+
         const box = new THREE.Box3().setFromObject(gltf.scene);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
         box.getSize(size);
         box.getCenter(center);
 
-        if (size.x > 0 && size.y > 0) {
-          const targetLen = 1.02; // ~1m frame+fork length
-          const scale = targetLen / Math.max(size.x, size.z);
+        if (size.x > 0 && size.y > 0 && refSize.x > 0 && refSize.y > 0) {
+          const scaleX = refSize.x / size.x;
+          const scaleY = refSize.y / size.y;
+          const scale = (scaleX + scaleY) * 0.5;
           gltf.scene.scale.setScalar(scale);
           gltf.scene.position.set(
-            -center.x * scale + 0.02,
-            -box.min.y * scale + 0.24,
+            refCenter.x - center.x * scale,
+            refBox.min.y - box.min.y * scale,
             -center.z * scale,
           );
         }
