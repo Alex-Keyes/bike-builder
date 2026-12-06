@@ -51,14 +51,28 @@ if (!/^https?:\/\//i.test(imageInput)) {
   imagePayload = `data:${mime};base64,${b64}`;
 }
 
-console.log(`Submitting ${frameId} to Replicate TRELLIS...`);
-const createRes = await fetch('https://api.replicate.com/v1/models/firtoz/trellis/predictions', {
+console.log(`Resolving latest Replicate TRELLIS version...`);
+const modelRes = await fetch('https://api.replicate.com/v1/models/firtoz/trellis', {
+  headers: { Authorization: `Bearer ${token}` },
+});
+if (!modelRes.ok) {
+  throw new Error(`Replicate model lookup failed (${modelRes.status}): ${await modelRes.text()}`);
+}
+const modelInfo = await modelRes.json();
+const versionId = modelInfo.latest_version?.id;
+if (!versionId) {
+  throw new Error('Could not resolve latest_version.id for firtoz/trellis');
+}
+
+console.log(`Submitting ${frameId} to Replicate TRELLIS (${versionId.slice(0, 12)})...`);
+const createRes = await fetch('https://api.replicate.com/v1/predictions', {
   method: 'POST',
   headers: {
     Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
+    version: versionId,
     input: {
       images: [imagePayload],
       texture_size: 1024,

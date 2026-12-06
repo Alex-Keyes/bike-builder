@@ -9,7 +9,9 @@
     "url": "/models/specialized-tarmac-sl8.glb",
     "brand": "Specialized",
     "model": "S-Works Tarmac SL8",
-    "sizeKb": 45
+    "sizeKb": 1401.3,
+    "hasDecals": true,
+    "source": "replicate-trellis"
   },
   "gt-karakoram-94": {
     "url": "/models/gt-karakoram-94.glb",
@@ -21,7 +23,9 @@
     "url": "/models/bianchi-super-pista.glb",
     "brand": "Bianchi",
     "model": "Super Pista",
-    "sizeKb": 45
+    "sizeKb": 1450.6,
+    "hasDecals": true,
+    "source": "replicate-trellis"
   },
   "cannondale-supersix-evo": {
     "url": "/models/cannondale-supersix-evo.glb",

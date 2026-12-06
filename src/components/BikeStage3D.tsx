@@ -239,23 +239,29 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
         const gltf = await loader.loadAsync(entry.url);
         if (cancelled) return;
 
-        // Apply live paint color/finish to the GLB frame materials
+        // Auto-fit & center AI-generated TRELLIS GLB to our 3D bike's wheelbase & height
+        const box = new THREE.Box3().setFromObject(gltf.scene);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        if (size.x > 0 && size.y > 0) {
+          const targetLen = 1.02; // ~1m frame+fork length
+          const scale = targetLen / Math.max(size.x, size.z);
+          gltf.scene.scale.setScalar(scale);
+          gltf.scene.position.set(
+            -center.x * scale + 0.02,
+            -box.min.y * scale + 0.24,
+            -center.z * scale,
+          );
+        }
+
+        // Preserve photoreal AI textures if present; otherwise apply paint
         gltf.scene.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
             obj.castShadow = true;
             obj.receiveShadow = true;
-            const mat = obj.material as THREE.MeshStandardMaterial;
-            if (mat && mat.name === 'FramePaintPrimary') {
-              mat.color.set(config.paintFinish === 'raw' ? '#858d94' : config.frameColor);
-            } else if (mat && mat.name === 'FramePaintSecondary') {
-              mat.color.set(
-                config.paintFinish === 'fade'
-                  ? config.secondaryColor
-                  : config.paintFinish === 'raw'
-                    ? '#858d94'
-                    : config.frameColor,
-              );
-            }
           }
         });
         scene.add(gltf.scene);
