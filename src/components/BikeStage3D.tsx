@@ -233,9 +233,10 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
           manifestRef.current = res.ok ? ((await res.json()) as Record<string, { url: string }>) : {};
         }
         const entry = manifestRef.current?.[config.frameModelId] as
-          | { url: string; hasDecals?: boolean }
+          | { url: string; hasDecals?: boolean; source?: string }
           | undefined;
-        if (!entry || !entry.hasDecals || cancelled) {
+        // Skip single-photo AI meshes (which warp small lettering) in favor of our crisp vector-decal frame
+        if (!entry || !entry.hasDecals || entry.source === 'replicate-trellis' || cancelled) {
           onGlbLoaded?.(false);
           return;
         }
