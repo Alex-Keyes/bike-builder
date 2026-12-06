@@ -246,6 +246,14 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
         refBox.getSize(refSize);
         refBox.getCenter(refCenter);
 
+        const box0 = new THREE.Box3().setFromObject(gltf.scene);
+        const size0 = new THREE.Vector3();
+        box0.getSize(size0);
+        if (size0.z > size0.x) {
+          gltf.scene.rotation.y = Math.PI / 2;
+          gltf.scene.updateMatrixWorld(true);
+        }
+
         const box = new THREE.Box3().setFromObject(gltf.scene);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -253,9 +261,7 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
         box.getCenter(center);
 
         if (size.x > 0 && size.y > 0 && refSize.x > 0 && refSize.y > 0) {
-          const scaleX = refSize.x / size.x;
-          const scaleY = refSize.y / size.y;
-          const scale = (scaleX + scaleY) * 0.5;
+          const scale = Math.min(refSize.x / size.x, refSize.y / size.y);
           gltf.scene.scale.setScalar(scale);
           gltf.scene.position.set(
             refCenter.x - center.x * scale,
