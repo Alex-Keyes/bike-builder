@@ -11,6 +11,7 @@
     "deploy:dry": "npm run build && wrangler deploy --dry-run",
     "pipeline:ingest": "node pipeline/ingest.mjs",
     "pipeline:from-photo": "node pipeline/from_photo.mjs",
+    "pipeline:ai-3d": "node pipeline/photo_to_3d_ai.mjs",
     "pipeline:cannondale": "node pipeline/crawl_cannondale.mjs",
     "pipeline:build-glb": "node pipeline/build_frame_glb.mjs --all"
   },
