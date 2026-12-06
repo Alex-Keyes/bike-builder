@@ -250,7 +250,7 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
         const size0 = new THREE.Vector3();
         box0.getSize(size0);
         if (size0.z > size0.x) {
-          gltf.scene.rotation.y = Math.PI / 2;
+          gltf.scene.rotation.y = -Math.PI / 2;
           gltf.scene.updateMatrixWorld(true);
         }
 
