@@ -235,7 +235,8 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
         const entry = manifestRef.current?.[config.frameModelId] as
           | { url: string; hasDecals?: boolean; source?: string }
           | undefined;
-        if (!entry || !entry.hasDecals || cancelled) {
+        // Skip single-photo AI meshes (which warp thin frame tubes) in favor of our accurate sculpted frame
+        if (!entry || !entry.hasDecals || entry.source === 'replicate-trellis' || cancelled) {
           onGlbLoaded?.(false);
           return;
         }
