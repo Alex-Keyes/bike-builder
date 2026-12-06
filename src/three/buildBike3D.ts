@@ -283,10 +283,14 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   const dtR = (geo.tubeThickness.downTube / 2) / 1000;
   const stayR = (geo.tubeThickness.stays / 2) / 1000;
 
-  // Seat tube & Down tube & Head tube
-  addTube(root, bb, seatTubeTop, mainR, mainR * 1.04, secondaryMat);
+  // Seat tube & Down tube & Head tube (ovalized/bladed when aeroProfile is true)
+  const stMesh = addTube(root, bb, seatTubeTop, mainR, mainR * 1.04, secondaryMat);
   const dtMesh = addTube(root, bb, headBottom, dtR, dtR * 1.06, frameMat);
   addTube(root, headTop, headBottom, dtR * 1.08, dtR * 1.12, frameMat);
+  if (geo.aeroProfile) {
+    dtMesh.scale.set(1.18, 1, 0.62);
+    stMesh.scale.set(1.15, 1, 0.65);
+  }
 
   // Brand decal sleeve wrapped around down tube!
   const decalColor = getContrastDecalColor(primaryHex, spec.decalColor);
@@ -302,12 +306,38 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   );
   const dtDir = new THREE.Vector3().subVectors(headBottom, bb);
   const decalSleeve = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(dtR * 1.12, dtR * 1.15, dtDir.length() * 0.72, 24, 1, true)),
+    track(new THREE.CylinderGeometry(dtR * 1.14, dtR * 1.17, dtDir.length() * 0.74, 24, 1, true)),
     decalMat,
   );
   decalSleeve.position.copy(dtMesh.position);
   decalSleeve.quaternion.copy(dtMesh.quaternion);
+  if (geo.aeroProfile) {
+    decalSleeve.scale.set(1.18, 1, 0.64);
+  }
   root.add(decalSleeve);
+
+  // Top tube model decal (e.g., "SUPER PISTA", "TARMAC SL8")
+  const ttFrontPos = new THREE.Vector3().lerpVectors(headTop, headBottom, 0.14);
+  if (!geo.stepThrough && spec.topTubeText) {
+    const ttDecalTex = track(createBrandDecalTexture(spec.topTubeText, decalColor));
+    const ttDecalMat = track(
+      new THREE.MeshBasicMaterial({
+        map: ttDecalTex,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+      }),
+    );
+    const ttDir = new THREE.Vector3().subVectors(ttFrontPos, seatCluster);
+    const ttSleeve = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(mainR * 1.06, mainR * 1.06, ttDir.length() * 0.42, 20, 1, true)),
+      ttDecalMat,
+    );
+    ttSleeve.position.copy(seatCluster).lerp(ttFrontPos, 0.72);
+    ttSleeve.quaternion.setFromUnitVectors(UP, ttDir.clone().normalize());
+    root.add(ttSleeve);
+  }
 
   // Top tube (standard or curved step-through)
   const ttFront = new THREE.Vector3().lerpVectors(headTop, headBottom, 0.14);
@@ -364,7 +394,9 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   // --- 2. FORK (Dual Left & Right Blades to 100mm Front Hub) ---
   const frontHalfW = 0.05;
   const forkMat =
-    config.forkStyle === 'carbon-blade' && !patternTex ? carbonMat : frameMat;
+    (config.forkStyle === 'carbon-blade' && !patternTex && !geo.aeroProfile)
+      ? carbonMat
+      : frameMat;
   const forkR = (geo.tubeThickness.fork / 2) / 1000;
 
   // Fork crown bridge
@@ -390,7 +422,10 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
         .add(new THREE.Vector3(-0.018, -0.008, 0));
       addCurveTube(root, [fTop, ctrl, fBot], forkR * 0.9, forkMat, 14, 10);
     } else {
-      addTube(root, fTop, fBot, forkR * 1.1, forkR * 0.78, forkMat, 14);
+      const blade = addTube(root, fTop, fBot, forkR * 1.22, forkR * 0.74, forkMat, 14);
+      if (geo.aeroProfile) {
+        blade.scale.set(1.28, 1, 0.56);
+      }
       if (config.forkStyle === 'cargo-fork') {
         for (const t of [0.35, 0.52, 0.68]) {
           const bPos = new THREE.Vector3().lerpVectors(fTop, fBot, t);
