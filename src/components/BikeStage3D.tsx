@@ -290,7 +290,10 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
             }
           }
         });
-        // Hide procedural frame tubes so only the photoreal AI GLB frame renders
+        // Hide procedural frame tubes so only the photoreal AI GLB frame renders,
+        // and snap the saddleGroup down onto the GLB's actual seat-tube top!
+        const glbBox = new THREE.Box3().setFromObject(gltf.scene);
+        built.saddleGroup.position.y += glbBox.max.y - refBox.max.y - 0.015;
         built.frameGroup.visible = false;
         scene.add(gltf.scene);
         glbGroupRef.current = gltf.scene;

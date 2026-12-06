@@ -20,6 +20,7 @@ import { buildWheelPart } from './parts/wheels';
 export interface BuiltBike3D {
   root: THREE.Group;
   frameGroup: THREE.Group;
+  saddleGroup: THREE.Group;
   rearWheel: THREE.Group;
   frontWheel: THREE.Group;
   crankGroup: THREE.Group;
@@ -159,6 +160,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   return {
     root,
     frameGroup,
+    saddleGroup,
     rearWheel,
     frontWheel,
     crankGroup,
