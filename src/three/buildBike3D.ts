@@ -145,8 +145,8 @@ function createBrandDecalTexture(text: string, color: string): THREE.CanvasTextu
     const fontSize = text.length <= 4 ? 92 : text.length <= 7 ? 74 : 58;
     ctx.font = `italic 800 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 
-    // Paint boldly on both sides of the down tube (u=0.25 and u=0.75)
-    for (const cx of [128, 384]) {
+    // Paint boldly on both sides of the tube: u=0.5 (cx=256, +Z drive side) and u=0/1 (cx=0,512, -Z non-drive side)
+    for (const cx of [0, 256, 512]) {
       ctx.save();
       ctx.translate(cx, 256);
       ctx.rotate(-Math.PI / 2);
