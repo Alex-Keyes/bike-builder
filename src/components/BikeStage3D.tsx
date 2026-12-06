@@ -228,13 +228,10 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
           const res = await fetch('/models/manifest.json');
           manifestRef.current = res.ok ? ((await res.json()) as Record<string, { url: string }>) : {};
         }
-        const entry = manifestRef.current?.[config.frameModelId];
-        if (
-          !entry ||
-          cancelled ||
-          config.paintFinish === 'marble' ||
-          config.paintFinish === 'splatter'
-        ) {
+        const entry = manifestRef.current?.[config.frameModelId] as
+          | { url: string; hasDecals?: boolean }
+          | undefined;
+        if (!entry || !entry.hasDecals || cancelled) {
           onGlbLoaded?.(false);
           return;
         }

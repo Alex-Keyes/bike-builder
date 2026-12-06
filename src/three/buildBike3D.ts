@@ -306,11 +306,12 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   );
   const dtDir = new THREE.Vector3().subVectors(headBottom, bb);
   const decalSleeve = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(dtR * 1.14, dtR * 1.17, dtDir.length() * 0.74, 24, 1, true)),
+    track(new THREE.CylinderGeometry(dtR * 1.22, dtR * 1.25, dtDir.length() * 0.74, 24, 1, true)),
     decalMat,
   );
   decalSleeve.position.copy(dtMesh.position);
   decalSleeve.quaternion.copy(dtMesh.quaternion);
+  decalSleeve.renderOrder = 2;
   if (geo.aeroProfile) {
     decalSleeve.scale.set(1.18, 1, 0.64);
   }
@@ -331,11 +332,12 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
     );
     const ttDir = new THREE.Vector3().subVectors(ttFrontPos, seatCluster);
     const ttSleeve = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(mainR * 1.06, mainR * 1.06, ttDir.length() * 0.42, 20, 1, true)),
+      track(new THREE.CylinderGeometry(mainR * 1.12, mainR * 1.12, ttDir.length() * 0.42, 20, 1, true)),
       ttDecalMat,
     );
     ttSleeve.position.copy(seatCluster).lerp(ttFrontPos, 0.72);
     ttSleeve.quaternion.setFromUnitVectors(UP, ttDir.clone().normalize());
+    ttSleeve.renderOrder = 2;
     root.add(ttSleeve);
   }
 
