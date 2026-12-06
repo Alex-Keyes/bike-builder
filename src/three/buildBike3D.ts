@@ -142,8 +142,8 @@ function createBrandDecalTexture(text: string, color: string): THREE.CanvasTextu
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const fontSize = text.length <= 4 ? 92 : text.length <= 7 ? 74 : 58;
-    ctx.font = `italic 800 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    const fontSize = text.length <= 4 ? 112 : text.length <= 7 ? 96 : 68;
+    ctx.font = `italic 900 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 
     // Paint boldly on both sides of the tube: u=0.5 (cx=256, +Z drive side) and u=0/1 (cx=0,512, -Z non-drive side)
     for (const cx of [0, 256, 512]) {
@@ -283,13 +283,39 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   const dtR = (geo.tubeThickness.downTube / 2) / 1000;
   const stayR = (geo.tubeThickness.stays / 2) / 1000;
 
-  // Seat tube & Down tube & Head tube (ovalized/bladed when aeroProfile is true)
-  const stMesh = addTube(root, bb, seatTubeTop, mainR, mainR * 1.04, secondaryMat);
-  const dtMesh = addTube(root, bb, headBottom, dtR, dtR * 1.06, frameMat);
-  addTube(root, headTop, headBottom, dtR * 1.08, dtR * 1.12, frameMat);
+  // Seat tube & Down tube & Head tube (sculpted hydroformed aero when aeroProfile is true)
+  const stMesh = addTube(
+    root,
+    bb,
+    seatTubeTop,
+    geo.aeroProfile ? mainR * 1.15 : mainR,
+    geo.aeroProfile ? mainR * 1.25 : mainR * 1.04,
+    secondaryMat,
+  );
+  const dtMesh = addTube(
+    root,
+    bb,
+    headBottom,
+    geo.aeroProfile ? dtR * 1.32 : dtR,
+    geo.aeroProfile ? dtR * 1.18 : dtR * 1.06,
+    frameMat,
+  );
+  addTube(root, headTop, headBottom, dtR * 1.12, dtR * 1.16, frameMat);
   if (geo.aeroProfile) {
-    dtMesh.scale.set(1.18, 1, 0.62);
-    stMesh.scale.set(1.15, 1, 0.65);
+    dtMesh.scale.set(1.24, 1, 0.56);
+    stMesh.scale.set(1.26, 1, 0.58);
+  }
+
+  // Track horizontal dropouts
+  if (config.archetype === 'track') {
+    for (const side of [-1, 1]) {
+      const dropPlate = new THREE.Mesh(
+        track(new THREE.BoxGeometry(0.056, 0.026, 0.008)),
+        secondaryMat,
+      );
+      dropPlate.position.set(rearAxle.x - 0.012, rearAxle.y, side * 0.068);
+      root.add(dropPlate);
+    }
   }
 
   // Brand decal sleeve wrapped around down tube!
@@ -306,16 +332,30 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   );
   const dtDir = new THREE.Vector3().subVectors(headBottom, bb);
   const decalSleeve = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(dtR * 1.22, dtR * 1.25, dtDir.length() * 0.74, 24, 1, true)),
+    track(new THREE.CylinderGeometry(dtR * 1.34, dtR * 1.36, dtDir.length() * 0.84, 24, 1, true)),
     decalMat,
   );
   decalSleeve.position.copy(dtMesh.position);
   decalSleeve.quaternion.copy(dtMesh.quaternion);
   decalSleeve.renderOrder = 2;
   if (geo.aeroProfile) {
-    decalSleeve.scale.set(1.18, 1, 0.64);
+    decalSleeve.scale.set(1.24, 1, 0.58);
   }
   root.add(decalSleeve);
+
+  // Seat tube vertical brand decal on aero/track frames
+  if (geo.aeroProfile) {
+    const stDir = new THREE.Vector3().subVectors(seatTubeTop, bb);
+    const stSleeve = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(mainR * 1.3, mainR * 1.3, stDir.length() * 0.58, 20, 1, true)),
+      decalMat,
+    );
+    stSleeve.position.copy(bb).lerp(seatTubeTop, 0.54);
+    stSleeve.quaternion.copy(stMesh.quaternion);
+    stSleeve.scale.set(1.26, 1, 0.6);
+    stSleeve.renderOrder = 2;
+    root.add(stSleeve);
+  }
 
   // Top tube model decal (e.g., "SUPER PISTA", "TARMAC SL8")
   const ttFrontPos = new THREE.Vector3().lerpVectors(headTop, headBottom, 0.14);
