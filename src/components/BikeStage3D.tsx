@@ -235,8 +235,7 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
         const entry = manifestRef.current?.[config.frameModelId] as
           | { url: string; hasDecals?: boolean; source?: string }
           | undefined;
-        // Skip single-photo AI meshes (which warp small lettering) in favor of our crisp vector-decal frame
-        if (!entry || !entry.hasDecals || entry.source === 'replicate-trellis' || cancelled) {
+        if (!entry || !entry.hasDecals || cancelled) {
           onGlbLoaded?.(false);
           return;
         }
@@ -275,20 +274,21 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
           );
         }
 
-        // Preserve photoreal AI textures and lift brightness/roughness so decals & paint pop
+        // Strip blurry AI-baked texture and apply our clean live paint material
+        const cleanColor = new THREE.Color(
+          config.paintFinish === 'raw' ? '#858d94' : config.frameColor,
+        );
         gltf.scene.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
             obj.castShadow = true;
             obj.receiveShadow = true;
-            const mat = obj.material as THREE.MeshStandardMaterial;
-            if (mat && mat.map) {
-              mat.roughness = Math.min(mat.roughness ?? 0.5, 0.42);
-              mat.metalness = Math.min(mat.metalness ?? 0.2, 0.12);
-              mat.emissive = new THREE.Color('#ffffff');
-              mat.emissiveMap = mat.map;
-              mat.emissiveIntensity = 0.22;
-              mat.needsUpdate = true;
-            }
+            obj.material = new THREE.MeshPhysicalMaterial({
+              color: cleanColor,
+              metalness: config.paintFinish === 'raw' ? 0.85 : config.paintFinish === 'metallic' ? 0.6 : 0.16,
+              roughness: config.paintFinish === 'matte' ? 0.68 : 0.26,
+              clearcoat: config.paintFinish === 'matte' || config.paintFinish === 'raw' ? 0 : 0.8,
+              clearcoatRoughness: 0.14,
+            });
           }
         });
         // Hide procedural frame tubes so only the photoreal AI GLB frame renders,

@@ -167,8 +167,16 @@ export function createBrandDecalTexture(text: string, color: string): THREE.Canv
     ctx.fillStyle = color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+
+    const upper = text.toUpperCase();
+    const isBianchi = upper.includes('BIANCHI');
+    const isCannondale = upper.includes('CANNONDALE');
     const fontSize = text.length <= 4 ? 112 : text.length <= 7 ? 96 : 68;
-    ctx.font = `italic 900 ${fontSize}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    const style = isBianchi || isCannondale ? '900' : 'italic 900';
+    const family = isCannondale
+      ? '"IBM Plex Sans", system-ui, sans-serif'
+      : '"Barlow Condensed", "Arial Narrow", sans-serif';
+    ctx.font = `${style} ${fontSize}px ${family}`;
 
     for (const cx of [0, 256, 512]) {
       ctx.save();
