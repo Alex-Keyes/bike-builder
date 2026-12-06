@@ -6,6 +6,7 @@ import type { BikeConfig } from '../types';
 
 export interface BuiltBike3D {
   root: THREE.Group;
+  frameGroup: THREE.Group;
   rearWheel: THREE.Group;
   frontWheel: THREE.Group;
   crankGroup: THREE.Group;
@@ -165,6 +166,8 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   const spec = getFrameSpec(config.frameModelId, config.archetype);
 
   const root = new THREE.Group();
+  const frameGroup = new THREE.Group();
+  root.add(frameGroup);
   const disposables: Array<{ dispose: () => void }> = [];
 
   const track = <T extends { dispose: () => void }>(obj: T): T => {
@@ -285,7 +288,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
 
   // Seat tube & Down tube & Head tube (sculpted hydroformed aero when aeroProfile is true)
   const stMesh = addTube(
-    root,
+    frameGroup,
     bb,
     seatTubeTop,
     geo.aeroProfile ? mainR * 1.15 : mainR,
@@ -293,14 +296,14 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
     secondaryMat,
   );
   const dtMesh = addTube(
-    root,
+    frameGroup,
     bb,
     headBottom,
     geo.aeroProfile ? dtR * 1.32 : dtR,
     geo.aeroProfile ? dtR * 1.18 : dtR * 1.06,
     frameMat,
   );
-  addTube(root, headTop, headBottom, dtR * 1.12, dtR * 1.16, frameMat);
+  addTube(frameGroup, headTop, headBottom, dtR * 1.12, dtR * 1.16, frameMat);
   if (geo.aeroProfile) {
     dtMesh.scale.set(1.24, 1, 0.56);
     stMesh.scale.set(1.26, 1, 0.58);
@@ -314,7 +317,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
         secondaryMat,
       );
       dropPlate.position.set(rearAxle.x - 0.012, rearAxle.y, side * 0.068);
-      root.add(dropPlate);
+      frameGroup.add(dropPlate);
     }
   }
 
@@ -341,7 +344,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   if (geo.aeroProfile) {
     decalSleeve.scale.set(1.24, 1, 0.58);
   }
-  root.add(decalSleeve);
+  frameGroup.add(decalSleeve);
 
   // Seat tube vertical brand decal on aero/track frames
   if (geo.aeroProfile) {
@@ -354,7 +357,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
     stSleeve.quaternion.copy(stMesh.quaternion);
     stSleeve.scale.set(1.26, 1, 0.6);
     stSleeve.renderOrder = 2;
-    root.add(stSleeve);
+    frameGroup.add(stSleeve);
   }
 
   // Top tube model decal (e.g., "SUPER PISTA", "TARMAC SL8")
@@ -378,7 +381,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
     ttSleeve.position.copy(seatCluster).lerp(ttFrontPos, 0.72);
     ttSleeve.quaternion.setFromUnitVectors(UP, ttDir.clone().normalize());
     ttSleeve.renderOrder = 2;
-    root.add(ttSleeve);
+    frameGroup.add(ttSleeve);
   }
 
   // Top tube (standard or curved step-through)
@@ -387,9 +390,9 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
     const midCurve = new THREE.Vector3()
       .lerpVectors(ttFront, stepThroughMid, 0.55)
       .add(new THREE.Vector3(0, -0.045, 0));
-    addCurveTube(root, [ttFront, midCurve, stepThroughMid], mainR * 0.9, frameMat);
+    addCurveTube(frameGroup, [ttFront, midCurve, stepThroughMid], mainR * 0.9, frameMat);
   } else {
-    addTube(root, seatCluster, ttFront, mainR * 0.94, mainR * 0.94, frameMat);
+    addTube(frameGroup, seatCluster, ttFront, mainR * 0.94, mainR * 0.94, frameMat);
   }
 
   // Rear Triangle (left & right chainstays + seatstays spaced to 135mm rear hub!)
@@ -403,12 +406,12 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
     const bbSide = new THREE.Vector3(bb.x, bb.y, side * bbHalfW);
     const csMid = new THREE.Vector3().lerpVectors(bbSide, dropout, 0.35);
     csMid.z = side * (bbHalfW + 0.02);
-    addCurveTube(root, [bbSide, csMid, dropout], stayR * 1.05, secondaryMat, 12, 10);
+    addCurveTube(frameGroup, [bbSide, csMid, dropout], stayR * 1.05, secondaryMat, 12, 10);
 
     const ssTop = geo.tripleTriangle
       ? new THREE.Vector3(tripleTarget.x, tripleTarget.y, side * (mainR * 0.8))
       : new THREE.Vector3(seatstayJoin.x, seatstayJoin.y, side * (mainR * 0.85));
-    addTube(root, dropout, ssTop, stayR * 0.85, stayR * 0.95, secondaryMat, 10);
+    addTube(frameGroup, dropout, ssTop, stayR * 0.85, stayR * 0.95, secondaryMat, 10);
   }
 
   // Bottom bracket shell
@@ -419,7 +422,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   bbShell.position.copy(bb);
   bbShell.rotation.x = Math.PI / 2;
   bbShell.castShadow = true;
-  root.add(bbShell);
+  frameGroup.add(bbShell);
 
   // Headset cups & seat collar
   const headDir = new THREE.Vector3().subVectors(headTop, headBottom).normalize();
@@ -430,7 +433,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
     );
     cup.position.copy(pt);
     cup.quaternion.setFromUnitVectors(UP, headDir);
-    root.add(cup);
+    frameGroup.add(cup);
   }
 
   // --- 2. FORK (Dual Left & Right Blades to 100mm Front Hub) ---
@@ -448,7 +451,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
   );
   crownBridge.position.copy(forkCrown);
   crownBridge.castShadow = true;
-  root.add(crownBridge);
+  frameGroup.add(crownBridge);
 
   for (const side of [-1, 1]) {
     const fTop = new THREE.Vector3(forkCrown.x, forkCrown.y, side * (frontHalfW * 0.82));
@@ -456,15 +459,15 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
 
     if (config.forkStyle === 'suspension') {
       const mid = new THREE.Vector3().lerpVectors(fTop, fBot, 0.42);
-      addTube(root, fTop, mid, 0.014, 0.014, goldMat, 14);
-      addTube(root, mid, fBot, 0.019, 0.017, frameMat, 14);
+      addTube(frameGroup, fTop, mid, 0.014, 0.014, goldMat, 14);
+      addTube(frameGroup, mid, fBot, 0.019, 0.017, frameMat, 14);
     } else if (config.forkStyle === 'lugged' || config.forkStyle === 'rigid-steel') {
       const ctrl = new THREE.Vector3()
         .lerpVectors(fTop, fBot, 0.62)
         .add(new THREE.Vector3(-0.018, -0.008, 0));
-      addCurveTube(root, [fTop, ctrl, fBot], forkR * 0.9, forkMat, 14, 10);
+      addCurveTube(frameGroup, [fTop, ctrl, fBot], forkR * 0.9, forkMat, 14, 10);
     } else {
-      const blade = addTube(root, fTop, fBot, forkR * 1.22, forkR * 0.74, forkMat, 14);
+      const blade = addTube(frameGroup, fTop, fBot, forkR * 1.22, forkR * 0.74, forkMat, 14);
       if (geo.aeroProfile) {
         blade.scale.set(1.28, 1, 0.56);
       }
@@ -931,6 +934,7 @@ export function buildBike3D(config: BikeConfig): BuiltBike3D {
 
   return {
     root,
+    frameGroup,
     rearWheel,
     frontWheel,
     crankGroup,

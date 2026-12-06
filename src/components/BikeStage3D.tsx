@@ -264,6 +264,8 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
             obj.receiveShadow = true;
           }
         });
+        // Hide procedural frame tubes so only the photoreal AI GLB frame renders
+        built.frameGroup.visible = false;
         scene.add(gltf.scene);
         glbGroupRef.current = gltf.scene;
         onGlbLoaded?.(true);
