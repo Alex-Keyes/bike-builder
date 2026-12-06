@@ -31,6 +31,7 @@ import type {
   TabId,
 } from '../types';
 import { computeBuildEstimate, formatCurrency } from '../utils/pricing';
+import { checkBuildCompatibility } from '../utils/compatibility';
 import { BudgetPanel } from './BudgetPanel';
 
 interface BuilderPanelProps {
@@ -68,6 +69,9 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
         ? BRANDED_FRAMES.filter((f) => f.brand.toLowerCase() === 'cannondale')
         : BRANDED_FRAMES.filter((f) => f.archetype === categoryFilter);
   const est = computeBuildEstimate(config);
+  const compatIssues = checkBuildCompatibility(config);
+  const badCount = compatIssues.filter((i) => i.severity === 'bad').length;
+  const warnCount = compatIssues.filter((i) => i.severity === 'warn').length;
   const delta = config.budgetTarget - est.totalCost;
   const budgetStatus = delta < 0 ? 'over' : est.totalCost / Math.max(1, config.budgetTarget) >= 0.88 ? 'warn' : 'ok';
   const activeExtrasCount = Object.values(config.accessories).filter(Boolean).length;
@@ -289,7 +293,9 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
                     onClick={() => onChange({ forkStyle: fork.id })}
                   >
                     <b>{fork.name}</b>
-                    <span className="y">~${Math.round(fork.price * est.tierMultiplier)}</span>
+                    <span className="y">
+                      ~${Math.round(fork.price * est.tierMultiplier)} · {fork.weightG}g
+                    </span>
                     <span className="s">{fork.subtitle}</span>
                   </button>
                 ))}
@@ -312,7 +318,9 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
                     onClick={() => onChange({ rimProfile: rim.id })}
                   >
                     <b>{rim.name}</b>
-                    <span className="y">~${Math.round(rim.price * est.tierMultiplier)}</span>
+                    <span className="y">
+                      ~${Math.round(rim.price * est.tierMultiplier)} · {rim.weightG}g
+                    </span>
                     <span className="s">{rim.subtitle}</span>
                   </button>
                 ))}
@@ -507,6 +515,47 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
 
         {activeTab === 'drive' && (
           <div className="scroll-inner">
+            <div className="card">
+              <div className="row between">
+                <p className="lbl" style={{ margin: 0 }}>
+                  Compatibility Check
+                </p>
+                <span
+                  className={`cap-cost-badge ${badCount > 0 ? 'over' : warnCount > 0 ? 'warn' : 'ok'}`}
+                  style={{ cursor: 'default', fontSize: 11, padding: '3px 7px' }}
+                >
+                  {badCount > 0
+                    ? `${badCount} conflict${badCount > 1 ? 's' : ''}`
+                    : warnCount > 0
+                      ? `${warnCount} note${warnCount > 1 ? 's' : ''}`
+                      : 'All compatible'}
+                </span>
+              </div>
+              <div className="clist">
+                {compatIssues.map((issue) => (
+                  <div
+                    key={issue.id}
+                    className="citem"
+                    style={{
+                      cursor: 'default',
+                      borderColor:
+                        issue.severity === 'bad'
+                          ? 'var(--bad)'
+                          : issue.severity === 'warn'
+                            ? 'var(--warn)'
+                            : 'var(--line)',
+                    }}
+                  >
+                    <b>
+                      {issue.severity === 'ok' ? '✓ ' : issue.severity === 'warn' ? '⚠ ' : '✕ '}
+                      {issue.title}
+                    </b>
+                    <span className="s">{issue.detail}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="card">
               <p className="lbl">Drivetrain</p>
               <div className="clist">
