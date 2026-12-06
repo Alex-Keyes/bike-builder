@@ -75,7 +75,7 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.32;
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
@@ -94,11 +94,11 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
     };
     controls.addEventListener('start', onControlStart);
 
-    // 3-Point Studio Lighting
-    const hemi = new THREE.HemisphereLight('#ffffff', '#3a423e', 0.95);
+    // 4-Point Bright Studio Lighting
+    const hemi = new THREE.HemisphereLight('#ffffff', '#68736e', 1.45);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight('#fff7eb', 2.2);
+    const keyLight = new THREE.DirectionalLight('#fffaf2', 2.6);
     keyLight.position.set(2.4, 3.8, 2.8);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -111,11 +111,15 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#c4dcff', 0.95);
-    fillLight.position.set(-2.5, 1.8, 1.5);
+    const fillLight = new THREE.DirectionalLight('#dbeaff', 1.65);
+    fillLight.position.set(-2.5, 1.8, 2.2);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight('#ffbe91', 0.85);
+    const frontLowFill = new THREE.DirectionalLight('#ffffff', 1.15);
+    frontLowFill.position.set(0.4, 0.35, 2.8);
+    scene.add(frontLowFill);
+
+    const rimLight = new THREE.DirectionalLight('#ffd0ad', 1.1);
     rimLight.position.set(-0.6, 2.2, -2.6);
     scene.add(rimLight);
 
@@ -270,11 +274,20 @@ export const BikeStage3D: React.FC<BikeStage3DProps> = ({
           );
         }
 
-        // Preserve photoreal AI textures if present; otherwise apply paint
+        // Preserve photoreal AI textures and lift brightness/roughness so decals & paint pop
         gltf.scene.traverse((obj) => {
           if (obj instanceof THREE.Mesh) {
             obj.castShadow = true;
             obj.receiveShadow = true;
+            const mat = obj.material as THREE.MeshStandardMaterial;
+            if (mat && mat.map) {
+              mat.roughness = Math.min(mat.roughness ?? 0.5, 0.42);
+              mat.metalness = Math.min(mat.metalness ?? 0.2, 0.12);
+              mat.emissive = new THREE.Color('#ffffff');
+              mat.emissiveMap = mat.map;
+              mat.emissiveIntensity = 0.22;
+              mat.needsUpdate = true;
+            }
           }
         });
         // Hide procedural frame tubes so only the photoreal AI GLB frame renders
