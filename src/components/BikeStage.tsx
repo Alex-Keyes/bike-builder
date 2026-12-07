@@ -1178,9 +1178,50 @@ export const BikeStage: React.FC<BikeStageProps> = ({
     );
   };
 
+  const tracedFrame = (
+    framePaths as Record<
+      string,
+      {
+        width: number;
+        height: number;
+        path: string;
+        anchors?: {
+          rearDropout: Point;
+          frontDropout: Point;
+          bb: Point;
+          seatTubeTop: Point;
+          headTubeTop: Point;
+        };
+      }
+    >
+  )[arch.id];
+
+  const tracedTransform = useMemo(() => {
+    if (!tracedFrame?.anchors) return null;
+    const { rearDropout, frontDropout, seatTubeTop: st, headTubeTop: ht } = tracedFrame.anchors;
+    const dx = frontDropout.x - rearDropout.x;
+    const dy = frontDropout.y - rearDropout.y;
+    const span = Math.hypot(dx, dy);
+    const geoSpan = Math.hypot(geo.frontAxle.x - geo.rearAxle.x, geo.frontAxle.y - geo.rearAxle.y);
+    const s = span > 0 ? geoSpan / span : 1;
+    const tx = geo.rearAxle.x - rearDropout.x * s;
+    const ty = geo.rearAxle.y - rearDropout.y * s;
+    return {
+      s,
+      tx,
+      ty,
+      seatTubeTop: { x: tx + st.x * s, y: ty + st.y * s },
+      headTop: { x: tx + ht.x * s, y: ty + ht.y * s },
+    };
+  }, [tracedFrame, geo.rearAxle, geo.frontAxle]);
+
   // Cockpit (Stem + Handlebars + Grips/Tape + Brake Levers/Hoods)
   const renderCockpit = () => {
-    const { headTop, steererTop, stemClamp } = geo;
+    const dx = tracedTransform ? tracedTransform.headTop.x - geo.headTop.x : 0;
+    const dy = tracedTransform ? tracedTransform.headTop.y - geo.headTop.y : 0;
+    const headTop = { x: geo.headTop.x + dx, y: geo.headTop.y + dy };
+    const steererTop = { x: geo.steererTop.x + dx, y: geo.steererTop.y + dy };
+    const stemClamp = { x: geo.stemClamp.x + dx, y: geo.stemClamp.y + dy };
     const tape = config.barTapeColor;
     const barMetal = metalPalette.stem.base;
 
@@ -1399,7 +1440,10 @@ export const BikeStage: React.FC<BikeStageProps> = ({
 
   // Seatpost & Saddle
   const renderSaddle = () => {
-    const { seatTubeTop, saddleCenter } = geo;
+    const dx = tracedTransform ? tracedTransform.seatTubeTop.x - geo.seatTubeTop.x : 0;
+    const dy = tracedTransform ? tracedTransform.seatTubeTop.y - geo.seatTubeTop.y : 0;
+    const seatTubeTop = { x: geo.seatTubeTop.x + dx, y: geo.seatTubeTop.y + dy };
+    const saddleCenter = { x: geo.saddleCenter.x + dx, y: geo.saddleCenter.y + dy };
     const sc = config.saddleColor;
 
     return (
