@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { SIDEWALLS } from '../data/catalog';
 import { getFrameSpec } from '../data/frames';
+import framePaths from '../data/framePaths.json';
 import { computeBikeGeometry, type Point } from '../geometry/bikeGeometry';
 import type { BikeConfig, TabId } from '../types';
 
@@ -608,6 +609,68 @@ export const BikeStage: React.FC<BikeStageProps> = ({
     const ttAngle = angleDeg(seatCluster, ttEnd);
     const ttMid = lerpPoint(seatCluster, ttEnd, 0.56);
     const tripleTriangleTarget = lerpPoint(seatCluster, ttEnd, 0.16);
+
+    const tracedFrame = (framePaths as Record<string, { width: number; height: number; path: string }>)[
+      arch.id
+    ];
+    if (tracedFrame) {
+      const targetW = geo.frontAxle.x - rearAxle.x + 65;
+      const targetH = rearAxle.y - headTop.y + 45;
+      const s = Math.min(targetW / tracedFrame.width, targetH / tracedFrame.height);
+      const tx = rearAxle.x - 32;
+      const ty = rearAxle.y - tracedFrame.height * s + 18;
+
+      return (
+        <g
+          className="svg-interactive"
+          onClick={() => onSelectPart('frame')}
+          style={{ cursor: 'pointer' }}
+        >
+          <g transform={`translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) scale(${s.toFixed(4)})`}>
+            <path
+              d={tracedFrame.path}
+              fill={frameStroke}
+              fillRule="evenodd"
+              stroke={framePaint.dark}
+              strokeWidth={4}
+              strokeLinejoin="round"
+            />
+          </g>
+          <text
+            x={dtMid.x}
+            y={dtMid.y + 8}
+            textAnchor="middle"
+            fill={arch.decalColor}
+            fillOpacity={0.94}
+            fontFamily="'Barlow Condensed', sans-serif"
+            fontWeight={800}
+            fontSize={geo.aeroProfile ? 32 : 24}
+            letterSpacing={arch.downTubeText.length <= 4 ? 7 : 4.5}
+            transform={`rotate(${dtAngle + 180} ${dtMid.x} ${dtMid.y})`}
+            style={{ pointerEvents: 'none', userSelect: 'none' }}
+          >
+            {arch.downTubeText}
+          </text>
+          {!stepThrough && (
+            <text
+              x={ttMid.x}
+              y={ttMid.y + 4.5}
+              textAnchor="middle"
+              fill={arch.decalColor}
+              fillOpacity={0.85}
+              fontFamily="'IBM Plex Mono', monospace"
+              fontWeight={600}
+              fontSize={13}
+              letterSpacing={2.5}
+              transform={`rotate(${ttAngle} ${ttMid.x} ${ttMid.y})`}
+              style={{ pointerEvents: 'none', userSelect: 'none' }}
+            >
+              {arch.topTubeText}
+            </text>
+          )}
+        </g>
+      );
+    }
 
     return (
       <g
