@@ -9,7 +9,7 @@ import {
   Square,
   Sun,
 } from 'lucide-react';
-import { BikeStage3D, type CameraViewId } from './components/BikeStage3D';
+import { BikeStage } from './components/BikeStage';
 import { BuilderPanel } from './components/BuilderPanel';
 import { DEFAULT_CONFIG } from './data/catalog';
 import { getFrameSpec } from './data/frames';
@@ -39,18 +39,9 @@ function loadInitialConfig(): BikeConfig {
   }
 }
 
-const CAMERA_VIEWS: { id: CameraViewId; label: string }[] = [
-  { id: 'angled', label: 'Angled' },
-  { id: 'side', label: 'Side' },
-  { id: 'drive', label: 'Drive' },
-  { id: 'front', label: 'Front' },
-  { id: 'top', label: 'Top' },
-];
-
 export const App: React.FC = () => {
   const [config, setConfig] = useState<BikeConfig>(loadInitialConfig);
   const [activeTab, setActiveTab] = useState<TabId>('frame');
-  const [cameraView, setCameraView] = useState<CameraViewId>('angled');
   const [showGrid, setShowGrid] = useState(false);
   const [isSpinning, setIsSpinning] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -62,7 +53,7 @@ export const App: React.FC = () => {
     }
   });
   const [toast, setToast] = useState<string | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
     try {
@@ -151,14 +142,35 @@ export const App: React.FC = () => {
   };
 
   const handleSnapshot = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const pngUrl = canvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = pngUrl;
-    a.download = `${(config.buildName || 'bike-build').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
-    a.click();
-    showToast('Saved 3D PNG studio snapshot!');
+    const svgEl = svgRef.current;
+    if (!svgEl) return;
+
+    const clone = svgEl.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const serialized = new XMLSerializer().serializeToString(clone);
+    const svgBlob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 1000;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = theme === 'dark' ? '#171c1a' : '#e6e8e4';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const pngUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = pngUrl;
+        a.download = `${(config.buildName || 'bike-build').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+        a.click();
+        showToast('Saved 2D PNG studio snapshot!');
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
   };
 
   const arch = getFrameSpec(config.frameModelId, config.archetype);
@@ -170,16 +182,20 @@ export const App: React.FC = () => {
 
   return (
     <div className={`app-shell ${isFullscreen ? 'full' : ''}`}>
-      {/* Interactive 3D WebGL Studio Stage */}
-      <main id="stage" aria-label="Interactive 3D bike studio stage. Drag to orbit, scroll to zoom.">
-        <BikeStage3D
-          config={config}
-          cameraView={cameraView}
-          showGrid={showGrid}
-          isSpinning={isSpinning}
-          theme={theme}
-          canvasRef={canvasRef}
-        />
+      {/* Interactive 2D SVG Studio Stage */}
+      <main id="stage" aria-label="Interactive 2D bike studio stage">
+        <div className="stage-canvas-wrap">
+          <BikeStage
+            config={config}
+            showGrid={showGrid}
+            isSpinning={isSpinning}
+            svgRef={svgRef}
+            onSelectPart={(tab) => {
+              if (isFullscreen) setIsFullscreen(false);
+              setActiveTab(tab);
+            }}
+          />
+        </div>
 
         {/* Floating Build Caption */}
         <div className="cap" aria-live="polite">
@@ -205,7 +221,7 @@ export const App: React.FC = () => {
             <span>·</span>
             <span>{weight.kg} ({weight.lbs})</span>
           </div>
-          <div className="cap-hint">Drag to orbit 360° · Scroll to zoom · Switch camera views below</div>
+          <div className="cap-hint">Click any bike part to jump to its configurator</div>
         </div>
 
         {/* Toast Notification */}
@@ -213,19 +229,6 @@ export const App: React.FC = () => {
 
         {/* Floating Studio HUD */}
         <div className="hud">
-          <div className="hudbox seg arch-seg" role="group" aria-label="3D camera views">
-            {CAMERA_VIEWS.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                aria-pressed={cameraView === v.id}
-                onClick={() => setCameraView(v.id)}
-              >
-                {v.label}
-              </button>
-            ))}
-          </div>
-
           <div className="hudbox">
             <button
               type="button"
@@ -235,7 +238,7 @@ export const App: React.FC = () => {
               title="Pedal & spin drivetrain"
             >
               {isSpinning ? <Square size={14} /> : <Play size={14} />}
-              <span>Pedal</span>
+              <span>Spin</span>
             </button>
             <button
               type="button"
