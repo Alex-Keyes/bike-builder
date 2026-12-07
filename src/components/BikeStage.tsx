@@ -637,8 +637,8 @@ export const BikeStage: React.FC<BikeStageProps> = ({
             />
           </g>
           <text
-            x={dtMid.x}
-            y={dtMid.y + 8}
+            x={dtMid.x - 16}
+            y={dtMid.y - 14}
             textAnchor="middle"
             fill={arch.decalColor}
             fillOpacity={0.94}
@@ -646,7 +646,7 @@ export const BikeStage: React.FC<BikeStageProps> = ({
             fontWeight={800}
             fontSize={geo.aeroProfile ? 32 : 24}
             letterSpacing={arch.downTubeText.length <= 4 ? 7 : 4.5}
-            transform={`rotate(${dtAngle + 180} ${dtMid.x} ${dtMid.y})`}
+            transform={`rotate(${dtAngle + 180} ${dtMid.x - 16} ${dtMid.y - 14})`}
             style={{ pointerEvents: 'none', userSelect: 'none' }}
           >
             {arch.downTubeText}
