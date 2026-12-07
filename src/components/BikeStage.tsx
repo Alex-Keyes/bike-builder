@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { SIDEWALLS } from '../data/catalog';
 import { getFrameSpec } from '../data/frames';
-import framePaths from '../data/framePaths.json';
 import { computeBikeGeometry, type Point } from '../geometry/bikeGeometry';
 import type { BikeConfig, TabId } from '../types';
 
@@ -398,17 +397,27 @@ export const BikeStage: React.FC<BikeStageProps> = ({
 
   // Frame tube stroke fill
   const frameStroke =
-    config.paintFinish === 'fade' ? 'url(#frameFadeGrad)' : 'url(#framePaintGrad)';
+    config.paintFinish === 'fade'
+      ? 'url(#frameFadeGrad)'
+      : config.paintFinish === 'marble'
+        ? 'url(#frameMarblePat)'
+        : config.paintFinish === 'splatter'
+          ? 'url(#frameSplatterPat)'
+          : 'url(#framePaintGrad)';
 
   // Fork rendering
   const renderFork = () => {
     const { forkCrown, frontAxle, headBottom, tubeThickness, headTubeAngleRad } = geo;
     const forkFill =
-      config.forkStyle === 'carbon-blade'
+      config.forkStyle === 'carbon-blade' && !geo.aeroProfile && config.paintFinish !== 'marble'
         ? '#262b2f'
-        : config.paintFinish === 'fade'
-          ? config.frameColor
-          : framePaint.primary;
+        : config.paintFinish === 'marble'
+          ? 'url(#frameMarblePat)'
+          : config.paintFinish === 'splatter'
+            ? 'url(#frameSplatterPat)'
+            : config.paintFinish === 'fade'
+              ? config.frameColor
+              : framePaint.primary;
     const forkHighlight =
       config.forkStyle === 'carbon-blade' ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.3)';
 
@@ -609,118 +618,6 @@ export const BikeStage: React.FC<BikeStageProps> = ({
     const ttAngle = angleDeg(seatCluster, ttEnd);
     const ttMid = lerpPoint(seatCluster, ttEnd, 0.56);
     const tripleTriangleTarget = lerpPoint(seatCluster, ttEnd, 0.16);
-
-    const tracedFrame = (
-      framePaths as Record<
-        string,
-        {
-          width: number;
-          height: number;
-          path: string;
-          anchors?: {
-            rearDropout: Point;
-            frontDropout: Point;
-            bb: Point;
-            seatTubeTop: Point;
-            headTubeTop: Point;
-          };
-        }
-      >
-    )[arch.id];
-    if (tracedFrame) {
-      let s: number;
-      let tx: number;
-      let ty: number;
-      let tracedDtMid = dtMid;
-      let tracedDtAngle = dtAngle;
-      let tracedTtMid = ttMid;
-      let tracedTtAngle = ttAngle;
-
-      if (tracedFrame.anchors) {
-        const {
-          rearDropout,
-          frontDropout,
-          bb: tBb,
-          seatTubeTop: tStTop,
-          headTubeTop: tHtTop,
-        } = tracedFrame.anchors;
-        const tracedSpan = Math.hypot(frontDropout.x - rearDropout.x, frontDropout.y - rearDropout.y);
-        const geoSpan = Math.hypot(geo.frontAxle.x - rearAxle.x, geo.frontAxle.y - rearAxle.y);
-        s = tracedSpan > 0 ? geoSpan / tracedSpan : 1;
-        tx = rearAxle.x - rearDropout.x * s;
-        ty = rearAxle.y - rearDropout.y * s;
-
-        const worldBb: Point = { x: tx + tBb.x * s, y: ty + tBb.y * s };
-        const worldStTop: Point = { x: tx + tStTop.x * s, y: ty + tStTop.y * s };
-        const worldHtTop: Point = { x: tx + tHtTop.x * s, y: ty + tHtTop.y * s };
-        const worldHtBot: Point = {
-          x: worldHtTop.x + (headBottom.x - headTop.x) * 0.85,
-          y: worldHtTop.y + (headBottom.y - headTop.y) * 0.85,
-        };
-        tracedDtMid = lerpPoint(worldBb, worldHtBot, 0.52);
-        tracedDtAngle = angleDeg(worldHtBot, worldBb);
-        const ttRaw = lerpPoint(worldStTop, worldHtTop, 0.58);
-        tracedTtMid = { x: ttRaw.x, y: ttRaw.y + 18 };
-        tracedTtAngle = angleDeg(worldStTop, worldHtTop);
-      } else {
-        const targetW = geo.frontAxle.x - rearAxle.x + 65;
-        const targetH = rearAxle.y - headTop.y + 45;
-        s = Math.min(targetW / tracedFrame.width, targetH / tracedFrame.height);
-        tx = rearAxle.x - 32;
-        ty = rearAxle.y - tracedFrame.height * s + 18;
-      }
-
-      return (
-        <g
-          className="svg-interactive"
-          onClick={() => onSelectPart('frame')}
-          style={{ cursor: 'pointer' }}
-        >
-          <g transform={`translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) scale(${s.toFixed(4)})`}>
-            <path
-              d={tracedFrame.path}
-              fill={frameStroke}
-              fillRule="evenodd"
-              stroke={framePaint.dark}
-              strokeWidth={4}
-              strokeLinejoin="round"
-            />
-          </g>
-          <text
-            x={tracedDtMid.x}
-            y={tracedDtMid.y + 7}
-            textAnchor="middle"
-            fill={arch.decalColor}
-            fillOpacity={0.94}
-            fontFamily="'Barlow Condensed', sans-serif"
-            fontWeight={800}
-            fontSize={geo.aeroProfile ? 30 : 24}
-            letterSpacing={arch.downTubeText.length <= 4 ? 7 : 4.5}
-            transform={`rotate(${tracedDtAngle + 180} ${tracedDtMid.x} ${tracedDtMid.y})`}
-            style={{ pointerEvents: 'none', userSelect: 'none' }}
-          >
-            {arch.downTubeText}
-          </text>
-          {!stepThrough && (
-            <text
-              x={tracedTtMid.x}
-              y={tracedTtMid.y + 4}
-              textAnchor="middle"
-              fill={arch.decalColor}
-              fillOpacity={0.85}
-              fontFamily="'IBM Plex Mono', monospace"
-              fontWeight={600}
-              fontSize={12}
-              letterSpacing={2.5}
-              transform={`rotate(${tracedTtAngle} ${tracedTtMid.x} ${tracedTtMid.y})`}
-              style={{ pointerEvents: 'none', userSelect: 'none' }}
-            >
-              {arch.topTubeText}
-            </text>
-          )}
-        </g>
-      );
-    }
 
     return (
       <g
@@ -1194,50 +1091,9 @@ export const BikeStage: React.FC<BikeStageProps> = ({
     );
   };
 
-  const tracedFrame = (
-    framePaths as Record<
-      string,
-      {
-        width: number;
-        height: number;
-        path: string;
-        anchors?: {
-          rearDropout: Point;
-          frontDropout: Point;
-          bb: Point;
-          seatTubeTop: Point;
-          headTubeTop: Point;
-        };
-      }
-    >
-  )[arch.id];
-
-  const tracedTransform = useMemo(() => {
-    if (!tracedFrame?.anchors) return null;
-    const { rearDropout, frontDropout, seatTubeTop: st, headTubeTop: ht } = tracedFrame.anchors;
-    const dx = frontDropout.x - rearDropout.x;
-    const dy = frontDropout.y - rearDropout.y;
-    const span = Math.hypot(dx, dy);
-    const geoSpan = Math.hypot(geo.frontAxle.x - geo.rearAxle.x, geo.frontAxle.y - geo.rearAxle.y);
-    const s = span > 0 ? geoSpan / span : 1;
-    const tx = geo.rearAxle.x - rearDropout.x * s;
-    const ty = geo.rearAxle.y - rearDropout.y * s;
-    return {
-      s,
-      tx,
-      ty,
-      seatTubeTop: { x: tx + st.x * s, y: ty + st.y * s },
-      headTop: { x: tx + ht.x * s, y: ty + ht.y * s },
-    };
-  }, [tracedFrame, geo.rearAxle, geo.frontAxle]);
-
   // Cockpit (Stem + Handlebars + Grips/Tape + Brake Levers/Hoods)
   const renderCockpit = () => {
-    const dx = tracedTransform ? tracedTransform.headTop.x - geo.headTop.x : 0;
-    const dy = tracedTransform ? tracedTransform.headTop.y - geo.headTop.y : 0;
-    const headTop = { x: geo.headTop.x + dx, y: geo.headTop.y + dy };
-    const steererTop = { x: geo.steererTop.x + dx, y: geo.steererTop.y + dy };
-    const stemClamp = { x: geo.stemClamp.x + dx, y: geo.stemClamp.y + dy };
+    const { headTop, steererTop, stemClamp } = geo;
     const tape = config.barTapeColor;
     const barMetal = metalPalette.stem.base;
 
@@ -1456,10 +1312,7 @@ export const BikeStage: React.FC<BikeStageProps> = ({
 
   // Seatpost & Saddle
   const renderSaddle = () => {
-    const dx = tracedTransform ? tracedTransform.seatTubeTop.x - geo.seatTubeTop.x : 0;
-    const dy = tracedTransform ? tracedTransform.seatTubeTop.y - geo.seatTubeTop.y : 0;
-    const seatTubeTop = { x: geo.seatTubeTop.x + dx, y: geo.seatTubeTop.y + dy };
-    const saddleCenter = { x: geo.saddleCenter.x + dx, y: geo.saddleCenter.y + dy };
+    const { seatTubeTop, saddleCenter } = geo;
     const sc = config.saddleColor;
 
     return (
@@ -2021,6 +1874,33 @@ export const BikeStage: React.FC<BikeStageProps> = ({
           <stop offset="0%" stopColor="#fff3b8" stopOpacity="0.48" />
           <stop offset="100%" stopColor="#fff3b8" stopOpacity="0" />
         </linearGradient>
+        <pattern id="frameMarblePat" width="90" height="90" patternUnits="userSpaceOnUse">
+          <rect width="90" height="90" fill={framePaint.primary} />
+          <path
+            d="M-10 20 Q 25 5, 45 30 T 100 15 M 0 65 Q 35 45, 60 75 T 95 55 M 15 -5 Q 40 35, 10 85"
+            fill="none"
+            stroke={framePaint.secondary}
+            strokeWidth="7"
+            strokeOpacity="0.68"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 5 45 Q 30 60, 55 35 T 85 80"
+            fill="none"
+            stroke={framePaint.secondary}
+            strokeWidth="3.5"
+            strokeOpacity="0.5"
+            strokeLinecap="round"
+          />
+        </pattern>
+        <pattern id="frameSplatterPat" width="64" height="64" patternUnits="userSpaceOnUse">
+          <rect width="64" height="64" fill={framePaint.primary} />
+          <circle cx="14" cy="18" r="3.5" fill={framePaint.secondary} />
+          <circle cx="46" cy="12" r="2.2" fill="#ffffff" opacity="0.85" />
+          <circle cx="32" cy="36" r="4.2" fill={framePaint.secondary} />
+          <circle cx="54" cy="48" r="2.8" fill={framePaint.secondary} />
+          <circle cx="18" cy="52" r="2" fill="#ffffff" opacity="0.8" />
+        </pattern>
         <filter id="softBlur" x="-30%" y="-60%" width="160%" height="220%">
           <feGaussianBlur stdDeviation="8" />
         </filter>
