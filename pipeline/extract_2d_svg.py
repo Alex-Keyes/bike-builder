@@ -138,11 +138,76 @@ def extract_svg_path(image_path: str):
             d = f"M {simp[0][0]:.1f} {simp[0][1]:.1f} " + " ".join(f"L {p[0]:.1f} {p[1]:.1f}" for p in simp[1:]) + " Z"
             parts.append(d)
 
+    anchors = detect_anchors(mask, min_x, max_x, min_y, max_y, bw, norm_w, norm_h)
+
     return {
         "width": norm_w,
         "height": norm_h,
         "path": " ".join(parts),
         "contourCount": len(parts),
+        "anchors": anchors,
+    }
+
+
+def detect_anchors(mask, min_x, max_x, min_y, max_y, bw, norm_w, norm_h):
+    """Detect 5 normalized anchor sockets on the traced frame silhouette."""
+    fg_pts = []
+    for y in range(min_y, max_y + 1):
+        ny = (y - min_y) / bw * norm_w
+        row = mask[y]
+        for x in range(min_x, max_x + 1):
+            if row[x]:
+                nx = (x - min_x) / bw * norm_w
+                fg_pts.append((nx, ny))
+
+    def centroid(pts, fallback):
+        if not pts:
+            return {"x": round(fallback[0], 1), "y": round(fallback[1], 1)}
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        return {"x": round(cx, 1), "y": round(cy, 1)}
+
+    # 1. rearDropout: leftmost lower-left tip
+    rear_cands = [p for p in fg_pts if p[0] < 220 and p[1] > norm_h * 0.40]
+    if rear_cands:
+        min_rx = min(p[0] for p in rear_cands)
+        rear_cands = [p for p in rear_cands if p[0] <= min_rx + 18]
+    rear_dropout = centroid(rear_cands, (40.0, norm_h * 0.78))
+
+    # 2. frontDropout: lowest right-side tip
+    front_cands = [p for p in fg_pts if p[0] > 720 and p[1] > norm_h * 0.50]
+    if front_cands:
+        max_fy = max(p[1] for p in front_cands)
+        front_cands = [p for p in front_cands if p[1] >= max_fy - 18]
+    front_dropout = centroid(front_cands, (940.0, norm_h * 0.78))
+
+    # 3. bb: lowest point in middle-left/center region
+    bb_cands = [p for p in fg_pts if 250 <= p[0] <= 600]
+    if bb_cands:
+        max_by = max(p[1] for p in bb_cands)
+        bb_cands = [p for p in bb_cands if p[1] >= max_by - 18]
+    bb = centroid(bb_cands, (400.0, norm_h * 0.85))
+
+    # 4. seatTubeTop: highest point in seat-tube region
+    st_cands = [p for p in fg_pts if 150 <= p[0] <= 500 and p[1] < norm_h * 0.50]
+    if st_cands:
+        min_sy = min(p[1] for p in st_cands)
+        st_cands = [p for p in st_cands if p[1] <= min_sy + 18]
+    seat_tube_top = centroid(st_cands, (300.0, norm_h * 0.12))
+
+    # 5. headTubeTop: highest point in head-tube region
+    ht_cands = [p for p in fg_pts if 550 <= p[0] <= 920 and p[1] < norm_h * 0.50]
+    if ht_cands:
+        min_hy = min(p[1] for p in ht_cands)
+        ht_cands = [p for p in ht_cands if p[1] <= min_hy + 18]
+    head_tube_top = centroid(ht_cands, (740.0, norm_h * 0.14))
+
+    return {
+        "rearDropout": rear_dropout,
+        "frontDropout": front_dropout,
+        "bb": bb,
+        "seatTubeTop": seat_tube_top,
+        "headTubeTop": head_tube_top,
     }
 
 
@@ -162,6 +227,7 @@ def main():
         "width": res["width"],
         "height": res["height"],
         "path": res["path"],
+        "anchors": res["anchors"],
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:

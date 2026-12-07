@@ -610,15 +610,49 @@ export const BikeStage: React.FC<BikeStageProps> = ({
     const ttMid = lerpPoint(seatCluster, ttEnd, 0.56);
     const tripleTriangleTarget = lerpPoint(seatCluster, ttEnd, 0.16);
 
-    const tracedFrame = (framePaths as Record<string, { width: number; height: number; path: string }>)[
-      arch.id
-    ];
+    const tracedFrame = (
+      framePaths as Record<
+        string,
+        {
+          width: number;
+          height: number;
+          path: string;
+          anchors?: {
+            rearDropout: Point;
+            frontDropout: Point;
+            bb: Point;
+            seatTubeTop: Point;
+            headTubeTop: Point;
+          };
+        }
+      >
+    )[arch.id];
     if (tracedFrame) {
-      const targetW = geo.frontAxle.x - rearAxle.x + 65;
-      const targetH = rearAxle.y - headTop.y + 45;
-      const s = Math.min(targetW / tracedFrame.width, targetH / tracedFrame.height);
-      const tx = rearAxle.x - 32;
-      const ty = rearAxle.y - tracedFrame.height * s + 18;
+      let s: number;
+      let tx: number;
+      let ty: number;
+      let tracedDtMid = dtMid;
+      let tracedDtAngle = dtAngle;
+
+      if (tracedFrame.anchors) {
+        const { rearDropout, frontDropout, bb: tBb, headTubeTop: tHtTop } = tracedFrame.anchors;
+        const tracedSpan = Math.hypot(frontDropout.x - rearDropout.x, frontDropout.y - rearDropout.y);
+        const geoSpan = Math.hypot(geo.frontAxle.x - rearAxle.x, geo.frontAxle.y - rearAxle.y);
+        s = tracedSpan > 0 ? geoSpan / tracedSpan : 1;
+        tx = rearAxle.x - rearDropout.x * s;
+        ty = rearAxle.y - rearDropout.y * s;
+
+        const worldBb: Point = { x: tx + tBb.x * s, y: ty + tBb.y * s };
+        const worldHtTop: Point = { x: tx + tHtTop.x * s, y: ty + tHtTop.y * s };
+        tracedDtMid = lerpPoint(worldBb, worldHtTop, 0.5);
+        tracedDtAngle = angleDeg(worldHtTop, worldBb);
+      } else {
+        const targetW = geo.frontAxle.x - rearAxle.x + 65;
+        const targetH = rearAxle.y - headTop.y + 45;
+        s = Math.min(targetW / tracedFrame.width, targetH / tracedFrame.height);
+        tx = rearAxle.x - 32;
+        ty = rearAxle.y - tracedFrame.height * s + 18;
+      }
 
       return (
         <g
@@ -637,8 +671,8 @@ export const BikeStage: React.FC<BikeStageProps> = ({
             />
           </g>
           <text
-            x={dtMid.x - 16}
-            y={dtMid.y - 14}
+            x={tracedDtMid.x - 16}
+            y={tracedDtMid.y - 14}
             textAnchor="middle"
             fill={arch.decalColor}
             fillOpacity={0.94}
@@ -646,7 +680,7 @@ export const BikeStage: React.FC<BikeStageProps> = ({
             fontWeight={800}
             fontSize={geo.aeroProfile ? 32 : 24}
             letterSpacing={arch.downTubeText.length <= 4 ? 7 : 4.5}
-            transform={`rotate(${dtAngle + 180} ${dtMid.x - 16} ${dtMid.y - 14})`}
+            transform={`rotate(${tracedDtAngle + 180} ${tracedDtMid.x - 16} ${tracedDtMid.y - 14})`}
             style={{ pointerEvents: 'none', userSelect: 'none' }}
           >
             {arch.downTubeText}

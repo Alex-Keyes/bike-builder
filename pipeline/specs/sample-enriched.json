@@ -1,0 +1,31 @@
+{
+  "id": "sample-enriched",
+  "sourceUrl": "dry-run://sample",
+  "brand": "Cannondale",
+  "model": "SuperSix EVO Hi-MOD 2",
+  "extractedAt": "2026-12-07T03:31:37.646Z",
+  "geometry": {
+    "stackMm": 555,
+    "reachMm": 384,
+    "headTubeAngleDeg": 73,
+    "seatTubeAngleDeg": 73.7,
+    "bbDropMm": 72,
+    "chainstayMm": 410,
+    "topTubeLengthMm": 546,
+    "headTubeLengthMm": 148,
+    "forkRakeMm": 45,
+    "wheelbaseMm": 988
+  },
+  "components": {
+    "fork": "SuperSix EVO Hi-MOD Carbon, integrated crown race, 12x100mm thru-axle",
+    "wheelset": "HollowGram R-SL 50, Carbon, 50mm deep",
+    "tires": "Continental Grand Prix 5000, 700x25c",
+    "drivetrain": "Shimano Ultegra Di2 R8170 12-speed, 52/36T",
+    "brakes": "Shimano Ultegra R8170 hydraulic disc, 160/140mm",
+    "handlebars": "Vision Trimax Carbon Aero",
+    "stem": "Cannondale C1 Conceal, Alloy",
+    "saddle": "Prologo Dimension TiRox NDR",
+    "msrpUsd": 8300,
+    "weight": "7.3 kg (16.1 lbs)"
+  }
+}
