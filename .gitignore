@@ -1,5 +1,6 @@
 node_modules/
 dist/
+qa-screenshots/
 .env
 .wrangler/
 .DS_Store

@@ -633,9 +633,17 @@ export const BikeStage: React.FC<BikeStageProps> = ({
       let ty: number;
       let tracedDtMid = dtMid;
       let tracedDtAngle = dtAngle;
+      let tracedTtMid = ttMid;
+      let tracedTtAngle = ttAngle;
 
       if (tracedFrame.anchors) {
-        const { rearDropout, frontDropout, bb: tBb, headTubeTop: tHtTop } = tracedFrame.anchors;
+        const {
+          rearDropout,
+          frontDropout,
+          bb: tBb,
+          seatTubeTop: tStTop,
+          headTubeTop: tHtTop,
+        } = tracedFrame.anchors;
         const tracedSpan = Math.hypot(frontDropout.x - rearDropout.x, frontDropout.y - rearDropout.y);
         const geoSpan = Math.hypot(geo.frontAxle.x - rearAxle.x, geo.frontAxle.y - rearAxle.y);
         s = tracedSpan > 0 ? geoSpan / tracedSpan : 1;
@@ -643,9 +651,17 @@ export const BikeStage: React.FC<BikeStageProps> = ({
         ty = rearAxle.y - rearDropout.y * s;
 
         const worldBb: Point = { x: tx + tBb.x * s, y: ty + tBb.y * s };
+        const worldStTop: Point = { x: tx + tStTop.x * s, y: ty + tStTop.y * s };
         const worldHtTop: Point = { x: tx + tHtTop.x * s, y: ty + tHtTop.y * s };
-        tracedDtMid = lerpPoint(worldBb, worldHtTop, 0.5);
-        tracedDtAngle = angleDeg(worldHtTop, worldBb);
+        const worldHtBot: Point = {
+          x: worldHtTop.x + (headBottom.x - headTop.x) * 0.85,
+          y: worldHtTop.y + (headBottom.y - headTop.y) * 0.85,
+        };
+        tracedDtMid = lerpPoint(worldBb, worldHtBot, 0.52);
+        tracedDtAngle = angleDeg(worldHtBot, worldBb);
+        const ttRaw = lerpPoint(worldStTop, worldHtTop, 0.58);
+        tracedTtMid = { x: ttRaw.x, y: ttRaw.y + 18 };
+        tracedTtAngle = angleDeg(worldStTop, worldHtTop);
       } else {
         const targetW = geo.frontAxle.x - rearAxle.x + 65;
         const targetH = rearAxle.y - headTop.y + 45;
@@ -671,32 +687,32 @@ export const BikeStage: React.FC<BikeStageProps> = ({
             />
           </g>
           <text
-            x={tracedDtMid.x - 16}
-            y={tracedDtMid.y - 14}
+            x={tracedDtMid.x}
+            y={tracedDtMid.y + 7}
             textAnchor="middle"
             fill={arch.decalColor}
             fillOpacity={0.94}
             fontFamily="'Barlow Condensed', sans-serif"
             fontWeight={800}
-            fontSize={geo.aeroProfile ? 32 : 24}
+            fontSize={geo.aeroProfile ? 30 : 24}
             letterSpacing={arch.downTubeText.length <= 4 ? 7 : 4.5}
-            transform={`rotate(${tracedDtAngle + 180} ${tracedDtMid.x - 16} ${tracedDtMid.y - 14})`}
+            transform={`rotate(${tracedDtAngle + 180} ${tracedDtMid.x} ${tracedDtMid.y})`}
             style={{ pointerEvents: 'none', userSelect: 'none' }}
           >
             {arch.downTubeText}
           </text>
           {!stepThrough && (
             <text
-              x={ttMid.x}
-              y={ttMid.y + 4.5}
+              x={tracedTtMid.x}
+              y={tracedTtMid.y + 4}
               textAnchor="middle"
               fill={arch.decalColor}
               fillOpacity={0.85}
               fontFamily="'IBM Plex Mono', monospace"
               fontWeight={600}
-              fontSize={13}
+              fontSize={12}
               letterSpacing={2.5}
-              transform={`rotate(${ttAngle} ${ttMid.x} ${ttMid.y})`}
+              transform={`rotate(${tracedTtAngle} ${tracedTtMid.x} ${tracedTtMid.y})`}
               style={{ pointerEvents: 'none', userSelect: 'none' }}
             >
               {arch.topTubeText}
