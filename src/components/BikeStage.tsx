@@ -1239,8 +1239,10 @@ export const BikeStage: React.FC<BikeStageProps> = ({
           strokeLinecap="round"
         />
 
-        {/* Handlebar Styles */}
-        {(config.handlebar === 'drop' || config.handlebar === 'gravel-drop') && (() => {
+        {/* Handlebar Styles (or photoreal paper-doll cutout if available) */}
+        {renderPartCutout(`bar:${config.handlebar}`, stemClamp.x, stemClamp.y, 175)}
+
+        {!partCutoutMap[`bar:${config.handlebar}`] && (config.handlebar === 'drop' || config.handlebar === 'gravel-drop') && (() => {
           const reach = config.handlebar === 'gravel-drop' ? 86 : 94;
           const drop = config.handlebar === 'gravel-drop' ? 112 : 126;
           const hookEndX = stemClamp.x + 14;

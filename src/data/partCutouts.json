@@ -1,1 +1,23 @@
-{}
+{
+  "saddle:race": {
+    "url": "/cutouts/parts/saddle-race.png",
+    "width": 1627,
+    "height": 1085,
+    "anchorX": 0.5,
+    "anchorY": 0.72
+  },
+  "bar:drop": {
+    "url": "/cutouts/parts/bar-drop.png",
+    "width": 1910,
+    "height": 1125,
+    "anchorX": 0.14,
+    "anchorY": 0.18
+  },
+  "wheel:deep-carbon": {
+    "url": "/cutouts/parts/wheel-deep-carbon.png",
+    "width": 753,
+    "height": 987,
+    "anchorX": 0.5,
+    "anchorY": 0.5
+  }
+}
