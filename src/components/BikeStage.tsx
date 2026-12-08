@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { SIDEWALLS } from '../data/catalog';
 import { getFrameSpec } from '../data/frames';
+import frameCutouts from '../data/frameCutouts.json';
 import { computeBikeGeometry, type Point } from '../geometry/bikeGeometry';
 import type { BikeConfig, TabId } from '../types';
 
@@ -405,8 +406,44 @@ export const BikeStage: React.FC<BikeStageProps> = ({
           ? 'url(#frameSplatterPat)'
           : 'url(#framePaintGrad)';
 
+  const cutout = (
+    frameCutouts as Record<
+      string,
+      {
+        url: string;
+        width: number;
+        height: number;
+        anchors: {
+          rearDropout: Point;
+          frontDropout: Point;
+          bb: Point;
+          seatTubeTop: Point;
+          headTubeTop: Point;
+        };
+      }
+    >
+  )[arch.id];
+
+  const cutoutTransform = useMemo(() => {
+    if (!cutout) return null;
+    const { rearDropout, frontDropout, seatTubeTop: st, headTubeTop: ht } = cutout.anchors;
+    const span = Math.hypot(frontDropout.x - rearDropout.x, frontDropout.y - rearDropout.y);
+    const geoSpan = Math.hypot(geo.frontAxle.x - geo.rearAxle.x, geo.frontAxle.y - geo.rearAxle.y);
+    const s = span > 0 ? geoSpan / span : 1;
+    const tx = geo.rearAxle.x - rearDropout.x * s;
+    const ty = geo.rearAxle.y - rearDropout.y * s;
+    return {
+      s,
+      tx,
+      ty,
+      seatTubeTop: { x: tx + st.x * s, y: ty + st.y * s },
+      headTop: { x: tx + ht.x * s, y: ty + ht.y * s },
+    };
+  }, [cutout, geo.rearAxle, geo.frontAxle]);
+
   // Fork rendering
   const renderFork = () => {
+    if (cutout) return null;
     const { forkCrown, frontAxle, headBottom, tubeThickness, headTubeAngleRad } = geo;
     const forkFill =
       config.forkStyle === 'carbon-blade' && !geo.aeroProfile && config.paintFinish !== 'marble'
@@ -618,6 +655,25 @@ export const BikeStage: React.FC<BikeStageProps> = ({
     const ttAngle = angleDeg(seatCluster, ttEnd);
     const ttMid = lerpPoint(seatCluster, ttEnd, 0.56);
     const tripleTriangleTarget = lerpPoint(seatCluster, ttEnd, 0.16);
+
+    if (cutout && cutoutTransform) {
+      return (
+        <g
+          className="svg-interactive"
+          onClick={() => onSelectPart('frame')}
+          style={{ cursor: 'pointer' }}
+        >
+          <image
+            href={cutout.url}
+            x={cutoutTransform.tx}
+            y={cutoutTransform.ty}
+            width={cutout.width * cutoutTransform.s}
+            height={cutout.height * cutoutTransform.s}
+            preserveAspectRatio="none"
+          />
+        </g>
+      );
+    }
 
     return (
       <g
@@ -1093,7 +1149,11 @@ export const BikeStage: React.FC<BikeStageProps> = ({
 
   // Cockpit (Stem + Handlebars + Grips/Tape + Brake Levers/Hoods)
   const renderCockpit = () => {
-    const { headTop, steererTop, stemClamp } = geo;
+    const dx = cutoutTransform ? cutoutTransform.headTop.x - geo.headTop.x : 0;
+    const dy = cutoutTransform ? cutoutTransform.headTop.y - geo.headTop.y : 0;
+    const headTop = { x: geo.headTop.x + dx, y: geo.headTop.y + dy };
+    const steererTop = { x: geo.steererTop.x + dx, y: geo.steererTop.y + dy };
+    const stemClamp = { x: geo.stemClamp.x + dx, y: geo.stemClamp.y + dy };
     const tape = config.barTapeColor;
     const barMetal = metalPalette.stem.base;
 
@@ -1312,7 +1372,10 @@ export const BikeStage: React.FC<BikeStageProps> = ({
 
   // Seatpost & Saddle
   const renderSaddle = () => {
-    const { seatTubeTop, saddleCenter } = geo;
+    const dx = cutoutTransform ? cutoutTransform.seatTubeTop.x - geo.seatTubeTop.x : 0;
+    const dy = cutoutTransform ? cutoutTransform.seatTubeTop.y - geo.seatTubeTop.y : 0;
+    const seatTubeTop = { x: geo.seatTubeTop.x + dx, y: geo.seatTubeTop.y + dy };
+    const saddleCenter = { x: geo.saddleCenter.x + dx, y: geo.saddleCenter.y + dy };
     const sc = config.saddleColor;
 
     return (

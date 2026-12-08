@@ -1,0 +1,56 @@
+{
+  "bianchi-super-pista": {
+    "url": "/cutouts/bianchi-super-pista.png",
+    "width": 721,
+    "height": 377,
+    "anchors": {
+      "rearDropout": {
+        "x": 8.7,
+        "y": 293.0
+      },
+      "frontDropout": {
+        "x": 710.2,
+        "y": 331.0
+      },
+      "bb": {
+        "x": 295.9,
+        "y": 361.9
+      },
+      "seatTubeTop": {
+        "x": 242.6,
+        "y": 0
+      },
+      "headTubeTop": {
+        "x": 532.9,
+        "y": 38
+      }
+    }
+  },
+  "specialized-tarmac-sl8": {
+    "url": "/cutouts/specialized-tarmac-sl8.png",
+    "width": 447,
+    "height": 330,
+    "anchors": {
+      "rearDropout": {
+        "x": 5.4,
+        "y": 290.0
+      },
+      "frontDropout": {
+        "x": 440.3,
+        "y": 277.0
+      },
+      "bb": {
+        "x": 177.7,
+        "y": 316.8
+      },
+      "seatTubeTop": {
+        "x": 94.5,
+        "y": 0
+      },
+      "headTubeTop": {
+        "x": 357.5,
+        "y": 71
+      }
+    }
+  }
+}
