@@ -13,7 +13,7 @@ import argparse
 import json
 import math
 import os
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 def make_cutout(image_path: str, out_png: str):
@@ -60,6 +60,12 @@ def make_cutout(image_path: str, out_png: str):
         raise RuntimeError("Could not detect foreground frame in image")
 
     cropped = img.crop((min_x, min_y, max_x + 1, max_y + 1))
+    # Anti-alias & smooth the alpha edge (eliminates jagged JPEG stair-steps)
+    r_ch, g_ch, b_ch, a_ch = cropped.split()
+    a_smooth = a_ch.filter(ImageFilter.GaussianBlur(radius=0.85))
+    # Tighten alpha slightly so background halo doesn't bleed
+    a_smooth = a_smooth.point(lambda v: 0 if v < 32 else min(255, int((v - 32) * 1.16)))
+    cropped = Image.merge("RGBA", (r_ch, g_ch, b_ch, a_smooth))
     cw, ch = cropped.size
     os.makedirs(os.path.dirname(out_png), exist_ok=True)
     cropped.save(out_png, "PNG")
