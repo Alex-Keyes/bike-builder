@@ -407,23 +407,30 @@ export const BikeStage: React.FC<BikeStageProps> = ({
           ? 'url(#frameSplatterPat)'
           : 'url(#framePaintGrad)';
 
-  const cutout = (
-    frameCutouts as Record<
-      string,
-      {
-        url: string;
-        width: number;
-        height: number;
-        anchors: {
-          rearDropout: Point;
-          frontDropout: Point;
-          bb: Point;
-          seatTubeTop: Point;
-          headTubeTop: Point;
-        };
-      }
-    >
-  )[arch.id];
+  const cutoutMap = frameCutouts as Record<
+    string,
+    {
+      url: string;
+      width: number;
+      height: number;
+      anchors: {
+        rearDropout: Point;
+        frontDropout: Point;
+        bb: Point;
+        seatTubeTop: Point;
+        headTubeTop: Point;
+      };
+    }
+  >;
+  const cutoutKey =
+    arch.id === 'specialized-tarmac-sl8' && config.paintFinish === 'raw'
+      ? 'specialized-tarmac-sl8-raw'
+      : arch.id === 'specialized-tarmac-sl8' &&
+          (config.frameColor.toLowerCase() === '#2b3033' ||
+            config.secondaryColor.toLowerCase() === '#d94d90')
+        ? 'specialized-tarmac-sl8-pink'
+        : arch.id;
+  const cutout = cutoutMap[cutoutKey] ?? cutoutMap[arch.id];
 
   const cutoutTransform = useMemo(() => {
     if (!cutout) return null;

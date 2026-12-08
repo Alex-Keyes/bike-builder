@@ -52,5 +52,59 @@
         "y": 242
       }
     }
+  },
+  "specialized-tarmac-sl8-pink": {
+    "url": "/cutouts/specialized-tarmac-sl8-pink.png",
+    "width": 1334,
+    "height": 979,
+    "anchors": {
+      "rearDropout": {
+        "x": 16.0,
+        "y": 857.0
+      },
+      "frontDropout": {
+        "x": 1314.0,
+        "y": 818.0
+      },
+      "bb": {
+        "x": 533.2,
+        "y": 939.8
+      },
+      "seatTubeTop": {
+        "x": 281.2,
+        "y": 0
+      },
+      "headTubeTop": {
+        "x": 1078.4,
+        "y": 202
+      }
+    }
+  },
+  "specialized-tarmac-sl8-raw": {
+    "url": "/cutouts/specialized-tarmac-sl8-raw.png",
+    "width": 1260,
+    "height": 927,
+    "anchors": {
+      "rearDropout": {
+        "x": 15.1,
+        "y": 811.0
+      },
+      "frontDropout": {
+        "x": 1241.1,
+        "y": 782.0
+      },
+      "bb": {
+        "x": 503.0,
+        "y": 889.9
+      },
+      "seatTubeTop": {
+        "x": 272.3,
+        "y": 0
+      },
+      "headTubeTop": {
+        "x": 1027.2,
+        "y": 196
+      }
+    }
   }
 }

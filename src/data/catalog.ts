@@ -254,6 +254,7 @@ export const PAINT_FINISHES: { id: PaintFinishId; name: string }[] = [
 
 export const FRAME_SWATCHES: { name: string; hex: string; secondary: string }[] = [
   { name: 'S-Works Marble Ice / Blaze', hex: '#dcdaf2', secondary: '#ff5c1a' },
+  { name: 'S-Works Carbon / Rebel Pink', hex: '#2b3033', secondary: '#d94d90' },
   { name: 'Bianchi Celeste', hex: '#76d1be', secondary: '#192221' },
   { name: 'British Racing Green', hex: '#1d4d3a', secondary: '#c89b3c' },
   { name: 'Terracotta Copper', hex: '#c85328', secondary: '#2d3735' },
