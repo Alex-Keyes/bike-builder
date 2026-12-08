@@ -28,28 +28,28 @@
   },
   "specialized-tarmac-sl8": {
     "url": "/cutouts/specialized-tarmac-sl8.png",
-    "width": 447,
-    "height": 330,
+    "width": 1519,
+    "height": 1125,
     "anchors": {
       "rearDropout": {
-        "x": 5.4,
-        "y": 290.0
+        "x": 18.2,
+        "y": 986.0
       },
       "frontDropout": {
-        "x": 440.3,
-        "y": 277.0
+        "x": 1496.2,
+        "y": 943.0
       },
       "bb": {
-        "x": 177.7,
-        "y": 316.8
+        "x": 606.0,
+        "y": 1080.0
       },
       "seatTubeTop": {
-        "x": 94.5,
+        "x": 321.2,
         "y": 0
       },
       "headTubeTop": {
-        "x": 357.5,
-        "y": 71
+        "x": 1229.0,
+        "y": 242
       }
     }
   }
