@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { SIDEWALLS } from '../data/catalog';
 import { getFrameSpec } from '../data/frames';
 import frameCutouts from '../data/frameCutouts.json';
+import partCutouts from '../data/partCutouts.json';
 import { computeBikeGeometry, type Point } from '../geometry/bikeGeometry';
 import type { BikeConfig, TabId } from '../types';
 
@@ -440,6 +441,34 @@ export const BikeStage: React.FC<BikeStageProps> = ({
       headTop: { x: tx + ht.x * s, y: ty + ht.y * s },
     };
   }, [cutout, geo.rearAxle, geo.frontAxle]);
+
+  const partCutoutMap = partCutouts as Record<
+    string,
+    { url: string; width: number; height: number; anchorX: number; anchorY: number }
+  >;
+
+  const renderPartCutout = (
+    key: string,
+    targetX: number,
+    targetY: number,
+    targetWidth: number,
+  ) => {
+    const p = partCutoutMap[key];
+    if (!p) return null;
+    const scale = targetWidth / p.width;
+    const w = p.width * scale;
+    const h = p.height * scale;
+    return (
+      <image
+        href={p.url}
+        x={targetX - w * p.anchorX}
+        y={targetY - h * p.anchorY}
+        width={w}
+        height={h}
+        preserveAspectRatio="none"
+      />
+    );
+  };
 
   // Fork rendering
   const renderFork = () => {
@@ -1442,8 +1471,10 @@ export const BikeStage: React.FC<BikeStageProps> = ({
           </g>
         )}
 
-        {/* Saddle Shell */}
-        {config.saddleStyle === 'race' && (
+        {/* Saddle Shell (or photoreal paper-doll cutout if available) */}
+        {renderPartCutout(`saddle:${config.saddleStyle}`, saddleCenter.x, saddleCenter.y + 4, 195)}
+
+        {!partCutoutMap[`saddle:${config.saddleStyle}`] && config.saddleStyle === 'race' && (
           <path
             d={`M ${saddleCenter.x - 86} ${saddleCenter.y - 4} Q ${saddleCenter.x - 20} ${saddleCenter.y + 8} ${saddleCenter.x + 92} ${saddleCenter.y - 2} Q ${saddleCenter.x + 104} ${saddleCenter.y + 8} ${saddleCenter.x + 76} ${saddleCenter.y + 14} L ${saddleCenter.x - 68} ${saddleCenter.y + 16} Q ${saddleCenter.x - 94} ${saddleCenter.y + 10} ${saddleCenter.x - 86} ${saddleCenter.y - 4} Z`}
             fill={sc}
