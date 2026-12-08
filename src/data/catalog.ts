@@ -313,7 +313,7 @@ export const HANDLEBARS: CatalogOption<HandlebarId>[] = [
 
 export const STEMS: { id: StemStyleId; name: string; subtitle: string; price: number }[] = [
   { id: 'quill', name: 'Nitto Technomic Quill', subtitle: 'Classic 1" forged Japanese quill', price: 75 },
-  { id: 'threadless', name: 'Thomson Elite X4 Ahead', subtitle: 'CNC-machined 31.8mm threadless stem', price: 110 },
+  { id: 'threadless', name: 'Thomson Elite X4 / Redshift', subtitle: 'CNC-machined 31.8mm threadless stem', price: 115 },
   { id: 'high-rise', name: 'Velo Orange Cigne Tall', subtitle: 'Upright head-up comfort riser stem', price: 85 },
 ];
 
