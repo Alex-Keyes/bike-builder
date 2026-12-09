@@ -60,7 +60,7 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
   onSelectFrameModel,
   onApplyPreset,
 }) => {
-  const [categoryFilter, setCategoryFilter] = useState<'all' | 'cannondale' | BikeArchetypeId>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'specialized' | 'cannondale' | BikeArchetypeId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [groupBy, setGroupBy] = useState<'brand' | 'type'>('brand');
   const arch = getFrameSpec(config.frameModelId, config.archetype);
@@ -68,9 +68,11 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
     const matchesCat =
       categoryFilter === 'all'
         ? true
-        : categoryFilter === 'cannondale'
-          ? f.brand.toLowerCase() === 'cannondale'
-          : f.archetype === categoryFilter;
+        : categoryFilter === 'specialized'
+          ? f.brand.toLowerCase() === 'specialized'
+          : categoryFilter === 'cannondale'
+            ? f.brand.toLowerCase() === 'cannondale'
+            : f.archetype === categoryFilter;
     if (!matchesCat) return false;
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
@@ -209,6 +211,14 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
                   onClick={() => setCategoryFilter('all')}
                 >
                   All
+                </button>
+                <button
+                  type="button"
+                  className="preset-chip"
+                  aria-pressed={categoryFilter === 'specialized'}
+                  onClick={() => setCategoryFilter('specialized')}
+                >
+                  Specialized
                 </button>
                 <button
                   type="button"

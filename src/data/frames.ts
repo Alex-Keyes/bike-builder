@@ -1,5 +1,6 @@
 import type { BikeArchetypeId, BrandedFrameSpec } from '../types';
 import cannondaleCatalog from './cannondaleCatalog.json';
+import specializedCatalog from './specializedCatalog.json';
 
 const BASE_BRANDED_FRAMES: BrandedFrameSpec[] = [
   // 90s MTB / X-Bike
@@ -1004,8 +1005,13 @@ const BASE_BRANDED_FRAMES: BrandedFrameSpec[] = [
 
 export const BRANDED_FRAMES: BrandedFrameSpec[] = [
   ...BASE_BRANDED_FRAMES,
+  ...(specializedCatalog as BrandedFrameSpec[]).filter(
+    (s) => !BASE_BRANDED_FRAMES.some((b) => b.id === s.id),
+  ),
   ...(cannondaleCatalog as BrandedFrameSpec[]).filter(
-    (c) => !BASE_BRANDED_FRAMES.some((b) => b.id === c.id),
+    (c) =>
+      !BASE_BRANDED_FRAMES.some((b) => b.id === c.id) &&
+      !(specializedCatalog as BrandedFrameSpec[]).some((s) => s.id === c.id),
   ),
 ];
 
