@@ -60,12 +60,23 @@ def make_cutout(image_path: str, out_png: str):
         raise RuntimeError("Could not detect foreground frame in image")
 
     cropped = img.crop((min_x, min_y, max_x + 1, max_y + 1))
-    # Erode 1px + anti-alias alpha to completely eliminate white background halos
+    # Erode 1px + anti-alias alpha + un-premultiply edge RGB against bg to eliminate 100% of white fringe
     r_ch, g_ch, b_ch, a_ch = cropped.split()
     a_eroded = a_ch.filter(ImageFilter.MinFilter(3))
     a_smooth = a_eroded.filter(ImageFilter.GaussianBlur(radius=0.75))
-    a_smooth = a_smooth.point(lambda v: 0 if v < 56 else min(255, int((v - 56) * 1.28)))
+    a_smooth = a_smooth.point(lambda v: 0 if v < 64 else min(255, int((v - 64) * 1.33)))
     cropped = Image.merge("RGBA", (r_ch, g_ch, b_ch, a_smooth))
+    cpx = cropped.load()
+    cw, ch = cropped.size
+    for yy in range(ch):
+        for xx in range(cw):
+            rr, gg, bb_c, aa = cpx[xx, yy]
+            if 0 < aa < 245:
+                af = aa / 255.0
+                rr = max(0, min(255, int((rr - (1.0 - af) * bg[0]) / af)))
+                gg = max(0, min(255, int((gg - (1.0 - af) * bg[1]) / af)))
+                bb_c = max(0, min(255, int((bb_c - (1.0 - af) * bg[2]) / af)))
+                cpx[xx, yy] = (rr, gg, bb_c, aa)
     cw, ch = cropped.size
     os.makedirs(os.path.dirname(out_png), exist_ok=True)
     cropped.save(out_png, "PNG")
