@@ -61,13 +61,35 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
   onApplyPreset,
 }) => {
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'cannondale' | BikeArchetypeId>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [groupBy, setGroupBy] = useState<'brand' | 'type'>('brand');
   const arch = getFrameSpec(config.frameModelId, config.archetype);
-  const filteredFrames =
-    categoryFilter === 'all'
-      ? BRANDED_FRAMES
-      : categoryFilter === 'cannondale'
-        ? BRANDED_FRAMES.filter((f) => f.brand.toLowerCase() === 'cannondale')
-        : BRANDED_FRAMES.filter((f) => f.archetype === categoryFilter);
+  const filteredFrames = BRANDED_FRAMES.filter((f) => {
+    const matchesCat =
+      categoryFilter === 'all'
+        ? true
+        : categoryFilter === 'cannondale'
+          ? f.brand.toLowerCase() === 'cannondale'
+          : f.archetype === categoryFilter;
+    if (!matchesCat) return false;
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      f.brand.toLowerCase().includes(q) ||
+      f.model.toLowerCase().includes(q) ||
+      f.era.toLowerCase().includes(q)
+    );
+  });
+
+  const groupedFrames = filteredFrames.reduce<Record<string, typeof filteredFrames>>((acc, item) => {
+    const key =
+      groupBy === 'brand'
+        ? item.brand
+        : ARCHETYPE_LIST.find((a) => a.id === item.archetype)?.name ?? item.archetype;
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(item);
+    return acc;
+  }, {});
   const est = computeBuildEstimate(config);
   const compatIssues = checkBuildCompatibility(config);
   const badCount = compatIssues.filter((i) => i.severity === 'bad').length;
@@ -151,7 +173,34 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
         {activeTab === 'frame' && (
           <div className="scroll-inner">
             <div className="card">
-              <p className="lbl">Branded Frame &amp; Geometry ({filteredFrames.length})</p>
+              <div className="row between">
+                <p className="lbl" style={{ margin: 0 }}>
+                  Frame Browser ({filteredFrames.length})
+                </p>
+                <div className="seg" role="group" aria-label="Group frames by">
+                  <button
+                    type="button"
+                    aria-pressed={groupBy === 'brand'}
+                    onClick={() => setGroupBy('brand')}
+                  >
+                    By Brand
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={groupBy === 'type'}
+                    onClick={() => setGroupBy('type')}
+                  >
+                    By Type
+                  </button>
+                </div>
+              </div>
+              <input
+                type="search"
+                className="text-input"
+                placeholder="Search brand, model, or era..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
               <div className="preset-strip" style={{ marginTop: 0 }}>
                 <button
                   type="button"
@@ -182,20 +231,34 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
                 ))}
               </div>
               <div className="clist">
-                {filteredFrames.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="citem"
-                    aria-pressed={config.frameModelId === item.id}
-                    onClick={() => onSelectFrameModel(item.id)}
-                  >
-                    <b>
-                      {item.brand} {item.model}
-                    </b>
-                    <span className="y">{item.era}</span>
-                    <span className="s">{item.tagline}</span>
-                  </button>
+                {Object.entries(groupedFrames).map(([groupName, items]) => (
+                  <div key={groupName} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div
+                      className="lbl"
+                      style={{
+                        marginTop: 6,
+                        paddingBottom: 2,
+                        borderBottom: '1px solid var(--line)',
+                      }}
+                    >
+                      {groupName} ({items.length})
+                    </div>
+                    {items.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="citem"
+                        aria-pressed={config.frameModelId === item.id}
+                        onClick={() => onSelectFrameModel(item.id)}
+                      >
+                        <b>
+                          {item.brand} {item.model}
+                        </b>
+                        <span className="y">{item.era}</span>
+                        <span className="s">{item.tagline}</span>
+                      </button>
+                    ))}
+                  </div>
                 ))}
               </div>
             </div>
