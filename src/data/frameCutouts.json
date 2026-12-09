@@ -133,5 +133,140 @@
         "y": 0
       }
     }
+  },
+  "salsa-fargo": {
+    "url": "/cutouts/salsa-fargo.png",
+    "width": 1019,
+    "height": 649,
+    "anchors": {
+      "rearDropout": {
+        "x": 12.2,
+        "y": 560.0
+      },
+      "frontDropout": {
+        "x": 1003.7,
+        "y": 557.0
+      },
+      "bb": {
+        "x": 408.0,
+        "y": 623.0
+      },
+      "seatTubeTop": {
+        "x": 305.7,
+        "y": 13.0
+      },
+      "headTubeTop": {
+        "x": 758.3,
+        "y": 0
+      }
+    }
+  },
+  "surly-midnight-special": {
+    "url": "/cutouts/surly-midnight-special.png",
+    "width": 1076,
+    "height": 670,
+    "anchors": {
+      "rearDropout": {
+        "x": 12.9,
+        "y": 561.0
+      },
+      "frontDropout": {
+        "x": 1059.9,
+        "y": 597.0
+      },
+      "bb": {
+        "x": 433.9,
+        "y": 643.2
+      },
+      "seatTubeTop": {
+        "x": 324.1,
+        "y": 95
+      },
+      "headTubeTop": {
+        "x": 845.9,
+        "y": 0
+      }
+    }
+  },
+  "rivendell-clem-smith": {
+    "url": "/cutouts/rivendell-clem-smith.png",
+    "width": 1089,
+    "height": 660,
+    "anchors": {
+      "rearDropout": {
+        "x": 13.1,
+        "y": 567.0
+      },
+      "frontDropout": {
+        "x": 1072.7,
+        "y": 567.0
+      },
+      "bb": {
+        "x": 449.8,
+        "y": 633.6
+      },
+      "seatTubeTop": {
+        "x": 326.7,
+        "y": 13.2
+      },
+      "headTubeTop": {
+        "x": 851.5,
+        "y": 0
+      }
+    }
+  },
+  "gt-karakoram-94": {
+    "url": "/cutouts/gt-karakoram-94.png",
+    "width": 1036,
+    "height": 578,
+    "anchors": {
+      "rearDropout": {
+        "x": 12.4,
+        "y": 518.0
+      },
+      "frontDropout": {
+        "x": 1020.5,
+        "y": 508.0
+      },
+      "bb": {
+        "x": 416.3,
+        "y": 554.9
+      },
+      "seatTubeTop": {
+        "x": 287.6,
+        "y": 62
+      },
+      "headTubeTop": {
+        "x": 809.5,
+        "y": 0
+      }
+    }
+  },
+  "specialized-diverge-comp": {
+    "url": "/cutouts/specialized-diverge-comp.png",
+    "width": 947,
+    "height": 594,
+    "anchors": {
+      "rearDropout": {
+        "x": 11.4,
+        "y": 493.0
+      },
+      "frontDropout": {
+        "x": 932.8,
+        "y": 483.0
+      },
+      "bb": {
+        "x": 385.2,
+        "y": 570.2
+      },
+      "seatTubeTop": {
+        "x": 284.1,
+        "y": 11.9
+      },
+      "headTubeTop": {
+        "x": 738.6,
+        "y": 0
+      }
+    }
   }
 }
