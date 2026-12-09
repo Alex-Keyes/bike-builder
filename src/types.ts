@@ -124,6 +124,21 @@ export interface CatalogOption<T extends string = string> {
   multiplier?: number; // For frame material multiplier
 }
 
+export interface FrameTrimSpec {
+  id: string;
+  name: string;
+  msrp: number;
+  frameColor?: string;
+  secondaryColor?: string;
+  paintFinish?: PaintFinishId;
+  frameMaterial?: FrameMaterialId;
+  drivetrain?: DrivetrainId;
+  rimProfile?: RimProfileId;
+  brakes?: BrakeTypeId;
+  handlebar?: HandlebarId;
+  forkStyle?: ForkStyleId;
+}
+
 export interface BrandedFrameSpec extends Omit<ArchetypeSpec, 'id'> {
   id: string;
   archetype: BikeArchetypeId;
@@ -137,6 +152,7 @@ export interface BrandedFrameSpec extends Omit<ArchetypeSpec, 'id'> {
   defaultSecondary: string;
   defaultFinish: PaintFinishId;
   defaultMaterial: FrameMaterialId;
+  trims?: FrameTrimSpec[];
 }
 
 export interface BuildPreset {

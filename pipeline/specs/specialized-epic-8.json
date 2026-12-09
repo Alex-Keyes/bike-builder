@@ -41,5 +41,48 @@
   "recommendedBrakes": "disc",
   "recommendedTread": "knobby",
   "recommendedSidewall": "tanwall",
-  "recommendedSaddle": "race"
+  "recommendedSaddle": "race",
+  "trims": [
+    {
+      "id": "s-works",
+      "name": "S-Works",
+      "msrp": 3548,
+      "frameColor": "#1b1d20",
+      "secondaryColor": "#d4af37",
+      "paintFinish": "raw",
+      "frameMaterial": "carbon",
+      "rimProfile": "mid-alloy",
+      "drivetrain": "1x"
+    },
+    {
+      "id": "pro",
+      "name": "Pro",
+      "msrp": 2558,
+      "frameColor": "#1f2326",
+      "secondaryColor": "#ff5c1a",
+      "paintFinish": "gloss",
+      "frameMaterial": "carbon",
+      "rimProfile": "mid-alloy"
+    },
+    {
+      "id": "expert",
+      "name": "Expert",
+      "msrp": 2063,
+      "frameColor": "#3a536b",
+      "secondaryColor": "#e6e8ea",
+      "paintFinish": "gloss",
+      "frameMaterial": "carbon",
+      "rimProfile": "mid-alloy"
+    },
+    {
+      "id": "comp",
+      "name": "Comp",
+      "msrp": 1650,
+      "frameColor": "#4b5752",
+      "secondaryColor": "#cfd5da",
+      "paintFinish": "matte",
+      "frameMaterial": "carbon",
+      "rimProfile": "mid-alloy"
+    }
+  ]
 }

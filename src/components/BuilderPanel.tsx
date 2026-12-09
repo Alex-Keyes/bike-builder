@@ -273,6 +273,47 @@ export const BuilderPanel: React.FC<BuilderPanelProps> = ({
               </div>
             </div>
 
+            {arch.trims && arch.trims.length > 0 && (
+              <div className="card">
+                <p className="lbl">Trim Preset</p>
+                <div className="preset-strip">
+                  {arch.trims.map((trim) => {
+                    const isActive =
+                      (trim.frameColor ? config.frameColor === trim.frameColor : true) &&
+                      (config.priceOverrides.frame === trim.msrp ||
+                        (!config.priceOverrides.frame && trim.msrp === arch.baseFramePrice));
+                    return (
+                      <button
+                        key={trim.id}
+                        type="button"
+                        className="preset-chip"
+                        aria-pressed={isActive}
+                        onClick={() =>
+                          onChange({
+                            ...(trim.frameColor ? { frameColor: trim.frameColor } : {}),
+                            ...(trim.secondaryColor ? { secondaryColor: trim.secondaryColor } : {}),
+                            ...(trim.paintFinish ? { paintFinish: trim.paintFinish } : {}),
+                            ...(trim.frameMaterial ? { frameMaterial: trim.frameMaterial } : {}),
+                            ...(trim.rimProfile ? { rimProfile: trim.rimProfile } : {}),
+                            ...(trim.drivetrain ? { drivetrain: trim.drivetrain } : {}),
+                            ...(trim.brakes ? { brakes: trim.brakes } : {}),
+                            ...(trim.handlebar ? { handlebar: trim.handlebar } : {}),
+                            ...(trim.forkStyle ? { forkStyle: trim.forkStyle } : {}),
+                            priceOverrides: {
+                              ...config.priceOverrides,
+                              frame: trim.msrp,
+                            },
+                          })
+                        }
+                      >
+                        {trim.name} · ${trim.msrp.toLocaleString()}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="card">
               <p className="lbl">Frame Material</p>
               <div className="clist">

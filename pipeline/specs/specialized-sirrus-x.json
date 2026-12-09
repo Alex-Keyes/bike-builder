@@ -40,5 +40,27 @@
   "recommendedBrakes": "disc",
   "recommendedTread": "slick",
   "recommendedSidewall": "black",
-  "recommendedSaddle": "comfort"
+  "recommendedSaddle": "comfort",
+  "trims": [
+    {
+      "id": "comp",
+      "name": "Comp",
+      "msrp": 702,
+      "frameColor": "#e6dec8",
+      "secondaryColor": "#2b3033",
+      "paintFinish": "matte",
+      "frameMaterial": "aluminum",
+      "rimProfile": "mid-alloy"
+    },
+    {
+      "id": "sport",
+      "name": "Sport",
+      "msrp": 520,
+      "frameColor": "#38424a",
+      "secondaryColor": "#d97a38",
+      "paintFinish": "matte",
+      "frameMaterial": "aluminum",
+      "rimProfile": "box-vintage"
+    }
+  ]
 }

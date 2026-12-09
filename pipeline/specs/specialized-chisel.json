@@ -40,5 +40,27 @@
   "recommendedBrakes": "disc",
   "recommendedTread": "knobby",
   "recommendedSidewall": "tanwall",
-  "recommendedSaddle": "race"
+  "recommendedSaddle": "race",
+  "trims": [
+    {
+      "id": "comp",
+      "name": "Comp",
+      "msrp": 918,
+      "frameColor": "#1d4d3a",
+      "secondaryColor": "#e4b34b",
+      "paintFinish": "gloss",
+      "frameMaterial": "aluminum",
+      "rimProfile": "mid-alloy"
+    },
+    {
+      "id": "sport",
+      "name": "Sport",
+      "msrp": 680,
+      "frameColor": "#38424a",
+      "secondaryColor": "#d97a38",
+      "paintFinish": "matte",
+      "frameMaterial": "aluminum",
+      "rimProfile": "mid-alloy"
+    }
+  ]
 }
