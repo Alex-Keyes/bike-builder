@@ -6,12 +6,26 @@
     "sizeKb": 45
   },
   "specialized-tarmac-sl8": {
-    "url": "/models/specialized-tarmac-sl8.glb",
+    "url": "/models/fitted/specialized-tarmac-sl8/56.glb",
     "brand": "Specialized",
     "model": "S-Works Tarmac SL8",
-    "sizeKb": 1401.3,
-    "hasDecals": true,
-    "source": "replicate-trellis"
+    "source": "photo-fit",
+    "sizes": [
+      "44",
+      "49",
+      "52",
+      "54",
+      "56",
+      "58",
+      "61"
+    ],
+    "colourways": [
+      "marble",
+      "pink",
+      "raw"
+    ],
+    "gatePass": true,
+    "sizeKb": 468.7
   },
   "gt-karakoram-94": {
     "url": "/models/gt-karakoram-94.glb",

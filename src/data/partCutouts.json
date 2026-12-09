@@ -19,5 +19,12 @@
     "height": 987,
     "anchorX": 0.5,
     "anchorY": 0.5
+  },
+  "saddle:leather": {
+    "url": "/cutouts/parts/saddle-leather.png",
+    "width": 980,
+    "height": 277,
+    "anchorX": 0.5,
+    "anchorY": 0.72
   }
 }

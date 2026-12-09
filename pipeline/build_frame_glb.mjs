@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { solveFrame } from '../src/geometry/frameSolver.js';
 
 // Lightweight FileReader polyfill for GLTFExporter binary mode in Node.js
 if (typeof globalThis.FileReader === 'undefined') {
@@ -47,7 +48,6 @@ if (typeof globalThis.FileReader === 'undefined') {
 const OUT_DIR = path.resolve(process.cwd(), 'public/models');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-const DEG = Math.PI / 180;
 const UP = new THREE.Vector3(0, 1, 0);
 
 function addTube(parent, a, b, rTop, rBot, mat, radialSegments = 16) {
@@ -80,72 +80,25 @@ function addSocket(parent, name, pos) {
 function buildFrameScene(spec) {
   const g = spec.geometry;
   const app = spec.appearance;
-  const groundY = 980;
   const rimOuterR = (g.wheelIsoMm ?? 622) / 2;
   const tireW = g.defaultTireMm ?? 32;
   const wheelOuterR = rimOuterR + tireW;
-  const axleY = groundY - wheelOuterR;
-
-  const bbY = axleY + g.bbDropMm;
-  const rearAxleX = 460;
-  const csHoriz = Math.sqrt(Math.max(10000, g.chainstayMm ** 2 - g.bbDropMm ** 2));
-  const bbX = rearAxleX + csHoriz;
-
-  const stRad = g.seatTubeAngleDeg * DEG;
-  const htRad = g.headTubeAngleDeg * DEG;
-  const stLen = g.seatTubeLengthMm;
-
-  const seatTubeTop2D = {
-    x: bbX - stLen * Math.cos(stRad),
-    y: bbY - stLen * Math.sin(stRad),
-  };
-  const seatCluster2D = {
-    x: bbX - (stLen - 22) * Math.cos(stRad),
-    y: bbY - (stLen - 22) * Math.sin(stRad),
-  };
-  const stayDrop = g.droppedSeatstays ? 72 : 24;
-  const seatstayJoin2D = {
-    x: bbX - (stLen - stayDrop) * Math.cos(stRad),
-    y: bbY - (stLen - stayDrop) * Math.sin(stRad),
-  };
-
-  const headTop2D = {
-    x: seatCluster2D.x + g.topTubeLengthMm,
-    y: g.stepThrough ? seatCluster2D.y - 55 : seatCluster2D.y - (g.topTubeSlopeMm ?? 45),
-  };
-  const headBottom2D = {
-    x: headTop2D.x + g.headTubeLengthMm * Math.cos(htRad),
-    y: headTop2D.y + g.headTubeLengthMm * Math.sin(htRad),
-  };
-  const forkCrown2D = {
-    x: headBottom2D.x + 22 * Math.cos(htRad),
-    y: headBottom2D.y + 22 * Math.sin(htRad),
-  };
-  const rake = g.forkRakeMm ?? 45;
-  const forkAlong = (axleY - forkCrown2D.y + rake * Math.cos(htRad)) / Math.sin(htRad);
-  const frontAxle2D = {
-    x: forkCrown2D.x + forkAlong * Math.cos(htRad) + rake * Math.sin(htRad),
-    y: axleY,
-  };
-  const stepThroughMid2D = {
-    x: bbX - 165 * Math.cos(stRad),
-    y: bbY - 165 * Math.sin(stRad),
-  };
-
-  const midX = (rearAxleX + frontAxle2D.x) / 2;
+  // Geometry comes from the solver the app uses, so the two can never drift apart.
+  const n = solveFrame(g).nodes;
+  const midX = (n.rearAxle.x + n.frontAxle.x) / 2;
   const toV3 = (p, zMm = 0) =>
-    new THREE.Vector3((p.x - midX) / 1000, (groundY - p.y) / 1000, zMm / 1000);
+    new THREE.Vector3((p.x - midX) / 1000, (wheelOuterR + p.y - n.rearAxle.y) / 1000, zMm / 1000);
 
-  const rearAxle = toV3({ x: rearAxleX, y: axleY });
-  const frontAxle = toV3(frontAxle2D);
-  const bb = toV3({ x: bbX, y: bbY });
-  const seatCluster = toV3(seatCluster2D);
-  const seatTubeTop = toV3(seatTubeTop2D);
-  const seatstayJoin = toV3(seatstayJoin2D);
-  const headTop = toV3(headTop2D);
-  const headBottom = toV3(headBottom2D);
-  const forkCrown = toV3(forkCrown2D);
-  const stepThroughMid = toV3(stepThroughMid2D);
+  const rearAxle = toV3(n.rearAxle);
+  const frontAxle = toV3(n.frontAxle);
+  const bb = toV3(n.bb);
+  const seatCluster = toV3(n.seatCluster);
+  const seatTubeTop = toV3(n.seatTubeTop);
+  const seatstayJoin = toV3(n.seatstayJoin);
+  const headTop = toV3(n.headTop);
+  const headBottom = toV3(n.headBottom);
+  const forkCrown = toV3(n.forkCrown);
+  const stepThroughMid = toV3(n.stepThroughMid);
 
   const scene = new THREE.Scene();
   scene.name = `Frame_${spec.id}`;
@@ -344,13 +297,20 @@ async function main() {
     specsToBuild.push(...DEFAULT_SAMPLE_SPECS);
   }
 
-  const manifest = {};
+  // Merge into the existing manifest: a single --spec build must not erase other entries.
+  const manifestPath = path.join(OUT_DIR, 'manifest.json');
+  const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
   for (const spec of specsToBuild) {
+    if (manifest[spec.id]?.source === 'photo-fit') {
+      console.log(`Skipped ${spec.id}: a photo-fitted model already exists`);
+      continue;
+    }
     const scene = buildFrameScene(spec);
     const outFile = path.join(OUT_DIR, `${spec.id}.glb`);
     await exportGlb(scene, outFile);
     const kb = (fs.statSync(outFile).size / 1024).toFixed(1);
     manifest[spec.id] = {
+      ...(manifest[spec.id] || {}),
       url: `/models/${spec.id}.glb`,
       brand: spec.brand,
       model: spec.model,
@@ -359,7 +319,6 @@ async function main() {
     console.log(`Compiled GLB -> public/models/${spec.id}.glb (${kb} KB)`);
   }
 
-  const manifestPath = path.join(OUT_DIR, 'manifest.json');
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   console.log(`Updated manifest -> public/models/manifest.json (${Object.keys(manifest).length} models)`);
 }

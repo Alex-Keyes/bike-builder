@@ -106,5 +106,32 @@
         "y": 196
       }
     }
+  },
+  "specialized-rockhopper-93": {
+    "url": "/cutouts/specialized-rockhopper-93.png",
+    "width": 1034,
+    "height": 542,
+    "anchors": {
+      "rearDropout": {
+        "x": 12.4,
+        "y": 479.0
+      },
+      "frontDropout": {
+        "x": 1018.5,
+        "y": 471.0
+      },
+      "bb": {
+        "x": 418.1,
+        "y": 520.3
+      },
+      "seatTubeTop": {
+        "x": 312.8,
+        "y": 74
+      },
+      "headTubeTop": {
+        "x": 829.3,
+        "y": 0
+      }
+    }
   }
 }

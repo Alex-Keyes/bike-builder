@@ -92,6 +92,12 @@ export interface ArchetypeSpec {
   headTubeLengthMm: number;
   forkRakeMm: number;
   forkAxleToCrownMm: number;
+  // Geometry-chart values. When stack and reach are present the solver uses them
+  // in preference to topTubeLengthMm / topTubeSlopeMm.
+  stackMm?: number;
+  reachMm?: number;
+  effectiveTopTubeMm?: number;
+  wheelbaseMm?: number;
   stepThrough?: boolean;
   droppedSeatstays?: boolean;
   tripleTriangle?: boolean;

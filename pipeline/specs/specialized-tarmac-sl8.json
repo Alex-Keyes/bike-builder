@@ -1,0 +1,34 @@
+{
+  "id": "specialized-tarmac-sl8",
+  "brand": "Specialized",
+  "model": "S-Works Tarmac SL8",
+  "archetype": "road",
+  "chartSource": "https://bikeinsights.com/bikes/64d218305cc094001b34f10c-specialized-bicycles-tarmac-sl8?version=2024",
+  "chartNote": "2024 Tarmac SL8 Expert chart from an aggregator that credits specialized.com; not checked against Specialized's own page.",
+  "tubeSection": "aero",
+  "droppedSeatstays": true,
+  "aux": ["seatpost"],
+  "standards": {
+    "bbShell": "bsa-68",
+    "rearAxle": "12x142",
+    "frontAxle": "12x100",
+    "headset": "tapered-1.5",
+    "seatpost": "aero",
+    "maxTireMm": 32
+  },
+  "cutouts": [
+    { "id": "specialized-tarmac-sl8", "colourway": "marble" },
+    { "id": "specialized-tarmac-sl8-pink", "colourway": "pink" },
+    { "id": "specialized-tarmac-sl8-raw", "colourway": "raw" }
+  ],
+  "depthPrior": "public/models/specialized-tarmac-sl8.glb",
+  "sizes": {
+    "44": {"stack": 501, "reach": 366, "head_tube_angle": 70.5, "seat_tube_angle": 75.5, "bb_drop": 74, "chainstay_length": 410, "wheelbase": 970, "effective_top_tube_length": 496, "head_tube_length": 99, "seat_tube_length": 433, "fork_rake_offset": 47, "fork_length_axle_to_crown": 370},
+    "49": {"stack": 514, "reach": 375, "head_tube_angle": 71.75, "seat_tube_angle": 75.5, "bb_drop": 74, "chainstay_length": 410, "wheelbase": 973, "effective_top_tube_length": 509, "head_tube_length": 109, "seat_tube_length": 445, "fork_rake_offset": 47, "fork_length_axle_to_crown": 370},
+    "52": {"stack": 527, "reach": 380, "head_tube_angle": 72.5, "seat_tube_angle": 74, "bb_drop": 74, "chainstay_length": 410, "wheelbase": 975, "effective_top_tube_length": 531, "head_tube_length": 120, "seat_tube_length": 456, "fork_rake_offset": 47, "fork_length_axle_to_crown": 370},
+    "54": {"stack": 544, "reach": 384, "head_tube_angle": 73, "seat_tube_angle": 74, "bb_drop": 72, "chainstay_length": 410, "wheelbase": 978, "effective_top_tube_length": 541, "head_tube_length": 137, "seat_tube_length": 473, "fork_rake_offset": 44, "fork_length_axle_to_crown": 370},
+    "56": {"stack": 565, "reach": 395, "head_tube_angle": 73.5, "seat_tube_angle": 73.5, "bb_drop": 72, "chainstay_length": 410, "wheelbase": 991, "effective_top_tube_length": 563, "head_tube_length": 157, "seat_tube_length": 494, "fork_rake_offset": 44, "fork_length_axle_to_crown": 370},
+    "58": {"stack": 591, "reach": 402, "head_tube_angle": 73.5, "seat_tube_angle": 73.5, "bb_drop": 72, "chainstay_length": 410, "wheelbase": 1006, "effective_top_tube_length": 577, "head_tube_length": 184, "seat_tube_length": 515, "fork_rake_offset": 44, "fork_length_axle_to_crown": 370},
+    "61": {"stack": 612, "reach": 408, "head_tube_angle": 74, "seat_tube_angle": 73, "bb_drop": 72, "chainstay_length": 410, "wheelbase": 1013, "effective_top_tube_length": 595, "head_tube_length": 204, "seat_tube_length": 545, "fork_rake_offset": 44, "fork_length_axle_to_crown": 370}
+  }
+}

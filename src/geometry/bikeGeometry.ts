@@ -1,5 +1,8 @@
 import { getFrameSpec } from '../data/frames';
 import type { BikeConfig } from '../types';
+import { solveFrame, type FrameNodeId, type SolverPoint } from './frameSolver.js';
+
+export type FrameNodeOverride = Partial<Record<FrameNodeId, SolverPoint>>;
 
 export interface Point {
   x: number;
@@ -45,7 +48,10 @@ export interface ComputedBikeGeometry {
 
 const DEG = Math.PI / 180;
 
-export function computeBikeGeometry(config: BikeConfig): ComputedBikeGeometry {
+export function computeBikeGeometry(
+  config: BikeConfig,
+  nodeOverride?: FrameNodeOverride,
+): ComputedBikeGeometry {
   const arch = getFrameSpec(config.frameModelId, config.archetype);
   const groundY = 980;
 
@@ -66,77 +72,28 @@ export function computeBikeGeometry(config: BikeConfig): ComputedBikeGeometry {
 
   // Axle vertical position = groundY - wheelOuterR
   const axleY = groundY - wheelOuterR;
-
-  // Bottom bracket drop below axle line
-  const bbY = axleY + arch.bbDropMm;
   const rearAxleX = 460;
-  const csHoriz = Math.sqrt(Math.max(10000, arch.chainstayMm ** 2 - arch.bbDropMm ** 2));
-  const bbX = rearAxleX + csHoriz;
 
-  const rearAxle: Point = { x: rearAxleX, y: axleY };
-  const bb: Point = { x: bbX, y: bbY };
+  // All frame nodes come from the shared solver (mm, BB origin, y up), optionally
+  // replaced by photo-fitted nodes, then mapped into the SVG frame.
+  const solved = solveFrame(arch);
+  const n = { ...solved.nodes, ...(nodeOverride ?? {}) };
+  const toSvg = (p: SolverPoint): Point => ({
+    x: rearAxleX + (p.x - n.rearAxle.x),
+    y: axleY - (p.y - n.rearAxle.y),
+  });
 
-  // Seat tube goes up and back from BB at seatTubeAngleDeg
-  const stRad = arch.seatTubeAngleDeg * DEG;
-  const stLen = arch.seatTubeLengthMm;
-  const seatTubeTop: Point = {
-    x: bb.x - stLen * Math.cos(stRad),
-    y: bb.y - stLen * Math.sin(stRad),
-  };
-
-  // Seat cluster (where top tube meets seat tube)
-  const clusterOffset = 22;
-  const seatCluster: Point = {
-    x: bb.x - (stLen - clusterOffset) * Math.cos(stRad),
-    y: bb.y - (stLen - clusterOffset) * Math.sin(stRad),
-  };
-
-  // Seatstay join (dropped for modern road/gravel, near cluster for classic/track/xbike)
-  const stayDrop = arch.droppedSeatstays ? 72 : 24;
-  const seatstayJoin: Point = {
-    x: bb.x - (stLen - stayDrop) * Math.cos(stRad),
-    y: bb.y - (stLen - stayDrop) * Math.sin(stRad),
-  };
-
-  // Head tube top from effective top tube + slope
-  // For classic bikes, top tube rises slightly toward head tube (topTubeSlopeMm > 0 means lower y in SVG)
-  const htRad = arch.headTubeAngleDeg * DEG;
-
-  // Effective top tube horizontal distance from seat tube at head-top height
-  // Let's place headTop directly using topTubeLengthMm and topTubeSlopeMm
-  const ttHoriz = arch.topTubeLengthMm;
-  const headTopY = arch.stepThrough
-    ? seatCluster.y - 55 // tall comfortable head tube on city bike
-    : seatCluster.y - arch.topTubeSlopeMm;
-  const headTop: Point = {
-    x: seatCluster.x + ttHoriz,
-    y: headTopY,
-  };
-
-  // Head tube bottom follows headTubeAngleDeg down and forward (+x, +y)
-  const htLen = arch.headTubeLengthMm;
-  const headBottom: Point = {
-    x: headTop.x + htLen * Math.cos(htRad),
-    y: headTop.y + htLen * Math.sin(htRad),
-  };
-
-  // Fork crown just below lower headset cup
-  const forkCrown: Point = {
-    x: headBottom.x + 22 * Math.cos(htRad),
-    y: headBottom.y + 22 * Math.sin(htRad),
-  };
-
-  // Compute front axle X so that fork touches axleY along steerer line + perpendicular rake!
-  // Steerer line from headBottom goes down-right with direction (cos(htRad), sin(htRad)).
-  // Perpendicular forward (rake) vector is (+sin(htRad), -cos(htRad)).
-  // Wait: let's solve exact intersection with y = axleY:
-  // forkCrown.y + L * sin(htRad) - rake * cos(htRad) = axleY
-  const rake = arch.forkRakeMm;
-  const forkAlongSteerer = (axleY - forkCrown.y + rake * Math.cos(htRad)) / Math.sin(htRad);
-  const frontAxle: Point = {
-    x: forkCrown.x + forkAlongSteerer * Math.cos(htRad) + rake * Math.sin(htRad),
-    y: axleY,
-  };
+  const rearAxle = toSvg(n.rearAxle);
+  const frontAxle: Point = { x: toSvg(n.frontAxle).x, y: axleY };
+  const bb = toSvg(n.bb);
+  const seatTubeTop = toSvg(n.seatTubeTop);
+  const seatCluster = toSvg(n.seatCluster);
+  const seatstayJoin = toSvg(n.seatstayJoin);
+  const headTop = toSvg(n.headTop);
+  const headBottom = toSvg(n.headBottom);
+  const forkCrown = toSvg(n.forkCrown);
+  const stRad = Math.atan2(n.seatTubeTop.y - n.bb.y, n.bb.x - n.seatTubeTop.x);
+  const htRad = Math.atan2(n.headTop.y - n.headBottom.y, n.headBottom.x - n.headTop.x);
 
   // Stem & Steerer geometry
   const steererExtension =
@@ -177,11 +134,7 @@ export function computeBikeGeometry(config: BikeConfig): ComputedBikeGeometry {
     y: seatTubeTop.y - postExtension * Math.sin(stRad),
   };
 
-  // Step-through mid point (gracefully curving down toward BB/lower seat tube)
-  const stepThroughMid: Point = {
-    x: bb.x - 165 * Math.cos(stRad),
-    y: bb.y - 165 * Math.sin(stRad),
-  };
+  const stepThroughMid = toSvg(n.stepThroughMid);
 
   // Tube thickness varies cleanly by material + aero profile!
   const baseThick =

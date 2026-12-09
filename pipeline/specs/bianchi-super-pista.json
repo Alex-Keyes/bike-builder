@@ -1,0 +1,31 @@
+{
+  "id": "bianchi-super-pista",
+  "brand": "Bianchi",
+  "model": "Super Pista",
+  "archetype": "track",
+  "chartSource": "https://bikeinsights.com/bikes/5c75fc11a6507600179e3e15-bianchi-super-pista",
+  "chartNote": "2019 Super Pista community chart. It has no stack, reach, BB drop or wheelbase, so the solver derives stack and reach from effective top tube and fork length, and bbDropMm below is an assumed typical track value.",
+  "tubeSection": "aero",
+  "droppedSeatstays": false,
+  "aux": [],
+  "geometryDefaults": { "bbDropMm": 55 },
+  "standards": {
+    "bbShell": "bsa-68",
+    "rearAxle": "track-120",
+    "frontAxle": "qr-100",
+    "headset": "1-1/8-integrated",
+    "seatpost": "aero",
+    "maxTireMm": 28
+  },
+  "cutouts": [{ "id": "bianchi-super-pista", "colourway": "celeste" }],
+  "depthPrior": "public/models/bianchi-super-pista.glb",
+  "sizes": {
+    "490": {"head_tube_angle_deg": 74, "seat_tube_angle_deg": 76, "chainstay_mm": 380, "effective_top_tube_mm": 515, "head_tube_length_mm": 100, "seat_tube_length_mm": 490, "fork_rake_offset_mm": 28, "fork_length_axle_to_crown_mm": 370},
+    "510": {"head_tube_angle_deg": 74, "seat_tube_angle_deg": 76, "chainstay_mm": 383, "effective_top_tube_mm": 525, "head_tube_length_mm": 100, "seat_tube_length_mm": 510, "fork_rake_offset_mm": 28, "fork_length_axle_to_crown_mm": 370},
+    "530": {"head_tube_angle_deg": 74, "seat_tube_angle_deg": 75.5, "chainstay_mm": 383, "effective_top_tube_mm": 535, "head_tube_length_mm": 115, "seat_tube_length_mm": 530, "fork_rake_offset_mm": 28, "fork_length_axle_to_crown_mm": 370},
+    "550": {"head_tube_angle_deg": 74, "seat_tube_angle_deg": 75.5, "chainstay_mm": 383, "effective_top_tube_mm": 550, "head_tube_length_mm": 135, "seat_tube_length_mm": 550, "fork_rake_offset_mm": 28, "fork_length_axle_to_crown_mm": 370},
+    "570": {"head_tube_angle_deg": 74.5, "seat_tube_angle_deg": 75.5, "chainstay_mm": 383, "effective_top_tube_mm": 560, "head_tube_length_mm": 155, "seat_tube_length_mm": 570, "fork_rake_offset_mm": 28, "fork_length_axle_to_crown_mm": 370},
+    "590": {"head_tube_angle_deg": 75, "seat_tube_angle_deg": 75, "chainstay_mm": 383, "effective_top_tube_mm": 575, "head_tube_length_mm": 170, "seat_tube_length_mm": 590, "fork_rake_offset_mm": 28, "fork_length_axle_to_crown_mm": 370},
+    "610": {"head_tube_angle_deg": 75, "seat_tube_angle_deg": 74.5, "chainstay_mm": 383, "effective_top_tube_mm": 585, "head_tube_length_mm": 190, "seat_tube_length_mm": 610, "fork_rake_offset_mm": 28, "fork_length_axle_to_crown_mm": 370}
+  }
+}

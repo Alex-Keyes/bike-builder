@@ -1,0 +1,436 @@
+{
+  "specialized-tarmac-sl8": {
+    "id": "specialized-tarmac-sl8",
+    "source": "photo-fit",
+    "photoSize": "56",
+    "sizeScores": {
+      "44": 2.6095,
+      "49": 2.8104,
+      "52": 3.1241,
+      "54": 3.3285,
+      "56": 3.4349,
+      "58": 3.2673,
+      "61": 3.0385
+    },
+    "sizes": {
+      "44": {
+        "url": "/models/fitted/specialized-tarmac-sl8/44.glb",
+        "nodes": {
+          "bb": {
+            "x": 0,
+            "y": 0
+          },
+          "rearAxle": {
+            "x": -403.27,
+            "y": 74
+          },
+          "frontAxle": {
+            "x": 567.07,
+            "y": 74
+          },
+          "seatTubeTop": {
+            "x": -108.41,
+            "y": 419.21
+          },
+          "seatCluster": {
+            "x": -104.7,
+            "y": 404.86
+          },
+          "seatstayJoin": {
+            "x": -78.73,
+            "y": 304.42
+          },
+          "stepThroughMid": {
+            "x": -41.31,
+            "y": 159.74
+          },
+          "headTop": {
+            "x": 366,
+            "y": 501
+          },
+          "headBottom": {
+            "x": 399.05,
+            "y": 407.68
+          },
+          "forkCrown": {
+            "x": 400.26,
+            "y": 404.26
+          }
+        },
+        "stackMm": 501,
+        "reachMm": 366,
+        "wheelbaseMm": 970.3,
+        "triangles": 20040
+      },
+      "49": {
+        "url": "/models/fitted/specialized-tarmac-sl8/49.glb",
+        "nodes": {
+          "bb": {
+            "x": 0,
+            "y": 0
+          },
+          "rearAxle": {
+            "x": -403.27,
+            "y": 74
+          },
+          "frontAxle": {
+            "x": 569.58,
+            "y": 74
+          },
+          "seatTubeTop": {
+            "x": -111.42,
+            "y": 430.83
+          },
+          "seatCluster": {
+            "x": -107.71,
+            "y": 416.48
+          },
+          "seatstayJoin": {
+            "x": -81.73,
+            "y": 316.04
+          },
+          "stepThroughMid": {
+            "x": -41.31,
+            "y": 159.74
+          },
+          "headTop": {
+            "x": 375,
+            "y": 514
+          },
+          "headBottom": {
+            "x": 409.13,
+            "y": 410.48
+          },
+          "forkCrown": {
+            "x": 410.01,
+            "y": 407.82
+          }
+        },
+        "stackMm": 514,
+        "reachMm": 375,
+        "wheelbaseMm": 972.8,
+        "triangles": 20040
+      },
+      "52": {
+        "url": "/models/fitted/specialized-tarmac-sl8/52.glb",
+        "nodes": {
+          "bb": {
+            "x": 0,
+            "y": 0
+          },
+          "rearAxle": {
+            "x": -403.27,
+            "y": 74
+          },
+          "frontAxle": {
+            "x": 572.11,
+            "y": 74
+          },
+          "seatTubeTop": {
+            "x": -125.69,
+            "y": 438.34
+          },
+          "seatCluster": {
+            "x": -121.61,
+            "y": 424.09
+          },
+          "seatstayJoin": {
+            "x": -93.01,
+            "y": 324.37
+          },
+          "stepThroughMid": {
+            "x": -45.48,
+            "y": 158.61
+          },
+          "headTop": {
+            "x": 380,
+            "y": 527
+          },
+          "headBottom": {
+            "x": 416.08,
+            "y": 412.55
+          },
+          "forkCrown": {
+            "x": 416.93,
+            "y": 409.88
+          }
+        },
+        "stackMm": 527,
+        "reachMm": 380,
+        "wheelbaseMm": 975.4,
+        "triangles": 20040
+      },
+      "54": {
+        "url": "/models/fitted/specialized-tarmac-sl8/54.glb",
+        "nodes": {
+          "bb": {
+            "x": 0,
+            "y": 0
+          },
+          "rearAxle": {
+            "x": -403.63,
+            "y": 72
+          },
+          "frontAxle": {
+            "x": 574.32,
+            "y": 72
+          },
+          "seatTubeTop": {
+            "x": -130.38,
+            "y": 454.68
+          },
+          "seatCluster": {
+            "x": -126.29,
+            "y": 440.43
+          },
+          "seatstayJoin": {
+            "x": -97.7,
+            "y": 340.71
+          },
+          "stepThroughMid": {
+            "x": -45.48,
+            "y": 158.61
+          },
+          "headTop": {
+            "x": 384,
+            "y": 544
+          },
+          "headBottom": {
+            "x": 424.05,
+            "y": 412.99
+          },
+          "forkCrown": {
+            "x": 424.83,
+            "y": 410.46
+          }
+        },
+        "stackMm": 544,
+        "reachMm": 384,
+        "wheelbaseMm": 977.9,
+        "triangles": 20040
+      },
+      "56": {
+        "url": "/models/fitted/specialized-tarmac-sl8/56.glb",
+        "nodes": {
+          "bb": {
+            "x": 0,
+            "y": 0
+          },
+          "rearAxle": {
+            "x": -403.63,
+            "y": 72
+          },
+          "frontAxle": {
+            "x": 586.92,
+            "y": 72
+          },
+          "seatTubeTop": {
+            "x": -140.3,
+            "y": 473.66
+          },
+          "seatCluster": {
+            "x": -136.09,
+            "y": 459.45
+          },
+          "seatstayJoin": {
+            "x": -106.63,
+            "y": 359.98
+          },
+          "stepThroughMid": {
+            "x": -46.86,
+            "y": 158.21
+          },
+          "headTop": {
+            "x": 395,
+            "y": 565
+          },
+          "headBottom": {
+            "x": 439.59,
+            "y": 414.47
+          },
+          "forkCrown": {
+            "x": 440.39,
+            "y": 411.75
+          }
+        },
+        "stackMm": 565,
+        "reachMm": 395,
+        "wheelbaseMm": 990.6,
+        "triangles": 20040
+      },
+      "58": {
+        "url": "/models/fitted/specialized-tarmac-sl8/58.glb",
+        "nodes": {
+          "bb": {
+            "x": 0,
+            "y": 0
+          },
+          "rearAxle": {
+            "x": -403.63,
+            "y": 72
+          },
+          "frontAxle": {
+            "x": 601.62,
+            "y": 72
+          },
+          "seatTubeTop": {
+            "x": -146.27,
+            "y": 493.79
+          },
+          "seatCluster": {
+            "x": -142.06,
+            "y": 479.58
+          },
+          "seatstayJoin": {
+            "x": -112.6,
+            "y": 380.11
+          },
+          "stepThroughMid": {
+            "x": -46.86,
+            "y": 158.21
+          },
+          "headTop": {
+            "x": 402,
+            "y": 591
+          },
+          "headBottom": {
+            "x": 454.26,
+            "y": 414.58
+          },
+          "forkCrown": {
+            "x": 455.1,
+            "y": 411.75
+          }
+        },
+        "stackMm": 591,
+        "reachMm": 402,
+        "wheelbaseMm": 1005.3,
+        "triangles": 20040
+      },
+      "61": {
+        "url": "/models/fitted/specialized-tarmac-sl8/61.glb",
+        "nodes": {
+          "bb": {
+            "x": 0,
+            "y": 0
+          },
+          "rearAxle": {
+            "x": -403.63,
+            "y": 72
+          },
+          "frontAxle": {
+            "x": 608.62,
+            "y": 72
+          },
+          "seatTubeTop": {
+            "x": -159.34,
+            "y": 521.19
+          },
+          "seatCluster": {
+            "x": -155.01,
+            "y": 507.01
+          },
+          "seatstayJoin": {
+            "x": -124.68,
+            "y": 407.81
+          },
+          "stepThroughMid": {
+            "x": -48.24,
+            "y": 157.79
+          },
+          "headTop": {
+            "x": 408,
+            "y": 612
+          },
+          "headBottom": {
+            "x": 464.23,
+            "y": 415.9
+          },
+          "forkCrown": {
+            "x": 465.06,
+            "y": 413.01
+          }
+        },
+        "stackMm": 612,
+        "reachMm": 408,
+        "wheelbaseMm": 1012.2,
+        "triangles": 20040
+      }
+    },
+    "colourways": {
+      "marble": {
+        "url": "/models/fitted/specialized-tarmac-sl8/marble.jpg",
+        "cutoutId": "specialized-tarmac-sl8",
+        "baseColor": "#c89b9e"
+      },
+      "pink": {
+        "url": "/models/fitted/specialized-tarmac-sl8/pink.jpg",
+        "cutoutId": "specialized-tarmac-sl8-pink",
+        "baseColor": "#58516e"
+      },
+      "raw": {
+        "url": "/models/fitted/specialized-tarmac-sl8/raw.jpg",
+        "cutoutId": "specialized-tarmac-sl8-raw",
+        "baseColor": "#444240"
+      }
+    },
+    "defaultColourway": "marble",
+    "gate": {
+      "iou": 0.9233,
+      "photoCovered": 0.9541,
+      "modelInsidePhoto": 0.9661,
+      "skeletonMeanMm": 2.97,
+      "skeletonP95Mm": 9.98,
+      "wheelbaseErrMm": -0.45,
+      "measuredStations": 0.923,
+      "pxPerMm": 1.463,
+      "anisotropy": 0.9961,
+      "pass": true,
+      "failures": []
+    },
+    "gates": {
+      "marble": {
+        "iou": 0.9233,
+        "photoCovered": 0.9541,
+        "modelInsidePhoto": 0.9661,
+        "skeletonMeanMm": 2.97,
+        "skeletonP95Mm": 9.98,
+        "wheelbaseErrMm": -0.45,
+        "measuredStations": 0.923,
+        "pxPerMm": 1.463,
+        "anisotropy": 0.9961,
+        "pass": true,
+        "failures": []
+      },
+      "pink": {
+        "iou": 0.9519,
+        "photoCovered": 0.9763,
+        "modelInsidePhoto": 0.9744,
+        "skeletonMeanMm": 2.73,
+        "skeletonP95Mm": 10.86,
+        "wheelbaseErrMm": -0.45,
+        "measuredStations": 0.911,
+        "pxPerMm": 1.286,
+        "anisotropy": 0.9914,
+        "pass": true,
+        "failures": []
+      },
+      "raw": {
+        "iou": 0.9492,
+        "photoCovered": 0.9756,
+        "modelInsidePhoto": 0.9722,
+        "skeletonMeanMm": 2.59,
+        "skeletonP95Mm": 10.41,
+        "wheelbaseErrMm": -0.45,
+        "measuredStations": 0.911,
+        "pxPerMm": 1.215,
+        "anisotropy": 0.9882,
+        "pass": true,
+        "failures": []
+      }
+    },
+    "brand": "Specialized",
+    "model": "S-Works Tarmac SL8",
+    "chartSource": "https://bikeinsights.com/bikes/64d218305cc094001b34f10c-specialized-bicycles-tarmac-sl8?version=2024"
+  }
+}
